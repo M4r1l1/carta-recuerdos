@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una carta para ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  :root {
+    --fondo: #1d1816;
+    --tinta: #2f2722;
+    --papel: #f4eee2;
+    --cebolla: rgba(243, 239, 230, .78);
+    --cebolla-fondo: rgba(226, 221, 211, .92);
+    --pista: #cdbfac;
+    --s: min(86vw, 440px);          /* ancho del sobre */
+    --ruido: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--fondo);
+    color: var(--tinta);
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Reenie Beanie', cursive;
+  }
+
+  /* ---------- Fondo: papel oscuro + estrellas ---------- */
+  #escena { position: fixed; inset: 0; overflow: hidden; }
+  #escena::before {               /* textura de papel */
+    content: ""; position: absolute; inset: 0;
+    background-image: var(--ruido); opacity: .35; mix-blend-mode: overlay; pointer-events: none;
+  }
+  #escena::after {                /* viñeta suave */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(0,0,0,.55) 100%);
+  }
+  .estrella {
+    position: absolute; width: var(--t); height: var(--t);
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.55));
+    animation: brillo 4.5s ease-in-out infinite; animation-delay: var(--d);
+    pointer-events: none;
+  }
+  @keyframes brillo { 0%,100% { opacity: .95; } 50% { opacity: .6; } }
+
+  /* ---------- Sobre ---------- */
+  /* Sin transform ni z-index en #sobre y #mesa: sus piezas se apilan
+     todas en #escena, así fotos y carta pueden ir "dentro" del sobre. */
+  #sobre {
+    position: absolute; width: var(--s); height: calc(var(--s) * .66);
+    left: calc(50% - var(--s) / 2); top: calc(50% - var(--s) * .36);
+    cursor: pointer;
+  }
+  .pieza { position: absolute; inset: 0; }
+  .sobre-espalda {
+    z-index: 1; border-radius: 4px;
+    background: var(--cebolla-fondo);
+    box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.25);
+  }
+  .sobre-bolsillo {
+    z-index: 3; border-radius: 0 0 4px 4px;
+    background: var(--cebolla); backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px);
+    clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  }
+  .sobre-bolsillo::before, .sobre-espalda::before, #solapa::before {
+    content: ""; position: absolute; inset: 0; background-image: var(--ruido); opacity: .25; mix-blend-mode: multiply;
+  }
+  .sobre-bolsillo::after {        /* pliegues */
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 1px), rgba(120,110,95,.22) 50%, transparent calc(50% + 1px)) left bottom / 50% 100% no-repeat,
+      linear-gradient(to top left,  transparent calc(50% - 1px), rgba(120,110,95,.22) 50%, transparent calc(50% + 1px)) right bottom / 50% 100% no-repeat;
+  }
+  #solapa {
+    z-index: 4; height: 62%; bottom: auto;
+    transform-origin: 50% 0; transform: perspective(900px) rotateX(0deg);
+    background: linear-gradient(to bottom, rgba(236,231,220,.94), rgba(244,240,231,.9));
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.12));
+  }
+  #sello {
+    position: absolute; z-index: 5;
+    width: calc(var(--s) * .14); aspect-ratio: 1; border-radius: 50%;
+    left: calc(50% - var(--s) * .07); top: calc(var(--s) * .339);
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 45%), var(--sello, #8e2b2b);
+    box-shadow: inset 0 -2px 3px rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.3);
+    display: grid; place-items: center;
+  }
+  #sello svg { width: 46%; opacity: .55; }
+  .etiqueta {
+    position: absolute; z-index: 5; right: 7%; bottom: 10%;
+    padding: .2em .8em .35em; background: rgba(250,248,243,.92);
+    box-shadow: 0 1px 2px rgba(0,0,0,.12);
+    font-family: 'Mrs Saint Delafield', cursive; font-size: calc(var(--s) * .085); line-height: 1; color: var(--tinta);
+    transform: rotate(-2deg);
+  }
+  #pista {
+    position: absolute; left: 0; right: 0; text-align: center;
+    top: calc(50% + var(--s) * .38);
+    color: var(--pista); font-size: 26px; letter-spacing: .02em;
+    animation: late 2.6s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes late { 0%,100% { opacity: .9; } 50% { opacity: .4; } }
+
+  /* ---------- Mesa y polaroids ---------- */
+  #mesa { position: absolute; inset: 0; pointer-events: none; }
+  .polaroid {
+    position: absolute; z-index: 2; pointer-events: auto;
+    width: calc(var(--s) * .44); padding: 7% 7% 0;
+    background: #fbf8f1; border-radius: 2px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.2);
+  }
+  .polaroid .foto { aspect-ratio: 1; overflow: hidden; background: var(--tono, #d9cfc0); }
+  .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .polaroid .foto.sin-foto { background: linear-gradient(160deg, var(--tono, #e5dccd), #efe8db); }
+  .polaroid .fecha { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.35em; line-height: 1.1; margin-top: .25em; color: #5a4b40; }
+  .polaroid .frase { font-size: 1.25em; line-height: 1; padding-bottom: .6em; min-height: 2.2em; }
+</style>
+</head>
+<body>
+<div id="escena">
+  <div id="estrellas"></div>
+  <div id="mesa"></div>
+  <div id="sobre" role="button" aria-label="Abrir el sobre" tabindex="0">
+    <div class="pieza sobre-espalda"></div>
+    <div class="pieza sobre-bolsillo"></div>
+    <div class="pieza" id="solapa"></div>
+    <div id="sello" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z"/></svg>
+    </div>
+    <div class="etiqueta" id="para"></div>
+  </div>
+  <div id="pista">toca para abrir</div>
+</div>
+
+<script>
+/* =========================================================
+   CONTENIDO — cambia aquí los textos y las fotos
+   ========================================================= */
+const CARTA = {
+  para: "Para ti",
+  sello: "#8e2b2b",
+  recuerdos: [
+    { foto: "fotos/1.jpg", fecha: "marzo 2019",     frase: "el día que todo empezó" },
+    { foto: "fotos/2.jpg", fecha: "julio 2020",     frase: "la tarde en la montaña" },
+    { foto: "fotos/3.jpg", fecha: "diciembre 2021", frase: "nuestra primera navidad" },
+    { foto: "fotos/4.jpg", fecha: "agosto 2023",    frase: "el viaje sin mapa" },
+    { foto: "fotos/5.jpg", fecha: "hoy",            frase: "y todo lo que falta" },
+  ],
+  carta:
+`Querida mía:
+
+¿Te acuerdas de aquella tarde en la montaña? Todavía guardo la foto, y cada vez que la miro vuelvo a sentir el frío y las risas.
+
+Quería escribirte a mano, como antes, para darte las gracias por cada año contigo, por enseñarme a mirar despacio y por quedarte.
+
+Aquí van algunos recuerdos. Los demás los seguimos haciendo juntos.`,
+  firma: "con todo mi cariño",
+};
+/* ========================================================= */
+
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const TONOS = ["#e3d5c3", "#d6dbd3", "#e6d2cc", "#d3d8e0", "#e4dcc6", "#dcd2e0", "#d9e0d0", "#e8d9d0"];
+
+function setStage(nombre) {
+  document.body.dataset.stage = nombre;
+  console.log("stage:" + nombre);
+}
+
+function pintarEstrellas() {
+  const pos = [[8,12,22,-12],[84,9,18,20],[63,22,14,8],[16,38,16,30],[92,41,24,-6],[6,71,20,14],
+               [78,66,16,-22],[38,7,12,4],[50,88,18,26],[24,90,14,-30],[70,85,22,10],[96,90,12,0]];
+  const star = (r) => `<svg viewBox="0 0 24 24"><defs><linearGradient id="g${r}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c9ced6"/>
+      <stop offset=".6" stop-color="#868c96"/><stop offset="1" stop-color="#eef1f5"/></linearGradient></defs>
+      <path fill="url(#g${r})" stroke="#ffffff55" stroke-width=".4" d="M12 1.5l3 7.1 7.5.6-5.7 4.9 1.8 7.4L12 17.5l-6.6 4 1.8-7.4L1.5 9.2l7.5-.6z"/></svg>`;
+  $("#estrellas").innerHTML = pos.map(([x, y, t, r], i) =>
+    `<div class="estrella" style="left:${x}%;top:${y}%;--t:${Math.round(t * 1.35)}px;--d:${(i * .37) % 4}s;transform:rotate(${r}deg)">${star(i)}</div>`).join("");
+}
+
+function crearPolaroid(rec, i) {
+  const el = document.createElement("figure");
+  el.className = "polaroid";
+  el.style.margin = 0;
+  el.style.setProperty("--tono", TONOS[i % TONOS.length]);
+  el.innerHTML = `<div class="foto"><img alt=""></div>
+    <figcaption><div class="fecha"></div><div class="frase"></div></figcaption>`;
+  el.querySelector(".fecha").textContent = rec.fecha;
+  el.querySelector(".frase").textContent = rec.frase;
+  const img = el.querySelector("img");
+  img.onerror = () => { img.remove(); el.querySelector(".foto").classList.add("sin-foto"); };
+  img.src = rec.foto;
+  return el;
+}
+
+function recuerdos() {
+  const base = CARTA.recuerdos;
+  const n = parseInt(params.get("n"), 10);
+  if (!n) return base;
+  return Array.from({ length: n }, (_, i) => base[i % base.length]);
+}
+
+/* Las polaroids empiezan guardadas dentro del sobre (se ven a través del papel). */
+function guardarEnSobre() {
+  const sobre = $("#sobre").getBoundingClientRect();
+  document.querySelectorAll(".polaroid").forEach((el, i, todas) => {
+    const w = el.offsetWidth;
+    const x = sobre.left + sobre.width / 2 - w / 2 + (i - (todas.length - 1) / 2) * sobre.width * .08;
+    const y = sobre.top + sobre.height * .13 + (i % 2) * 4;
+    gsap.set(el, { x, y, scale: .68, transformOrigin: "50% 0%", rotation: (i - (todas.length - 1) / 2) * 2.5, left: 0, top: 0 });
+  });
+}
+
+function montar() {
+  document.documentElement.style.setProperty("--sello", CARTA.sello);
+  $("#para").textContent = CARTA.para;
+  pintarEstrellas();
+  const mesa = $("#mesa");
+  recuerdos().forEach((r, i) => mesa.appendChild(crearPolaroid(r, i)));
+  guardarEnSobre();
+  setStage("cerrado");
+}
+
+montar();
+</script>
+</body>
+</html>
