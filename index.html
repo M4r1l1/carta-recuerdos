@@ -105,6 +105,8 @@
     animation: late 2.6s ease-in-out infinite; pointer-events: none;
   }
   @keyframes late { 0%,100% { opacity: .9; } 50% { opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { .estrella, #pista { animation: none; } }
+  .quieto .estrella, .quieto #pista { animation: none; }
 
   /* ---------- Mesa y polaroids ---------- */
   #mesa { position: absolute; inset: 0; pointer-events: none; }
@@ -196,6 +198,9 @@ Aquí van algunos recuerdos. Los demás los seguimos haciendo juntos.`,
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
+/* Si la persona pidió "reducir movimiento" en su teléfono: solo fundidos cortos. */
+const QUIETO = !!params.get("quieto") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (QUIETO) { document.documentElement.classList.add("quieto"); console.log("movimiento:reducido"); }
 const TONOS = ["#e3d5c3", "#d6dbd3", "#e6d2cc", "#d3d8e0", "#e4dcc6", "#dcd2e0", "#d9e0d0", "#e8d9d0"];
 
 function setStage(nombre) {
@@ -266,6 +271,12 @@ function abrirSobre() {
   setStage("abriendo");
   const bajar = Math.min(window.innerHeight * .2, 190);   // deja espacio arriba para las fotos
   const tl = gsap.timeline();
+  if (QUIETO) {
+    tl.to(["#pista", "#sello"], { autoAlpha: 0, duration: .3 })
+      .set("#solapa", { rotationX: 180, transformPerspective: 900, zIndex: 0 })
+      .set("#sobre", { marginTop: bajar })
+      .set(".polaroid", { y: `+=${bajar}` });
+  } else
   tl.to("#pista", { autoAlpha: 0, duration: .4 })
     // el sello se despega: se levanta, gira y cae fuera
     .to("#sello", { y: -14, scale: 1.12, rotation: -18, duration: .35, ease: "power2.out" }, "<")
@@ -313,6 +324,12 @@ function soltarFotos() {
     const t = { w: el.offsetWidth, h: el.offsetHeight };
     const p = posicionFoto(i, fotos.length, innerWidth, innerHeight, t);
     el._casa = p;
+    if (QUIETO) {
+      tl.to(el, { autoAlpha: 0, duration: .15 }, i * .15)
+        .set(el, { zIndex: 10 + i, x: p.x, y: p.y, rotation: p.rot, scale: p.escala })
+        .to(el, { autoAlpha: 1, duration: .3 });
+      return;
+    }
     const arriba = $("#sobre").getBoundingClientRect().top - t.h * .55;
     tl.to(el, { y: arriba, rotation: 0, duration: .55, ease: "power2.out" }, i * .45)      // sale del sobre
       .set(el, { zIndex: 10 + i })
@@ -336,14 +353,14 @@ function ampliar(el) {
   const z = Math.min(innerWidth * .86 / w, innerHeight * .78 / h);
   gsap.set(el, { zIndex: 60 });
   gsap.to("#velo", { autoAlpha: 1, duration: .4 });
-  gsap.to(el, { x: innerWidth / 2 - w / 2, y: innerHeight / 2 - (h * z) / 2, rotation: 0, scale: z, duration: .6, ease: "power3.out" });
+  gsap.to(el, { x: innerWidth / 2 - w / 2, y: innerHeight / 2 - (h * z) / 2, rotation: 0, scale: z, duration: QUIETO ? 0 : .6, ease: "power3.out" });
 }
 function devolver() {
   const el = ampliada; if (!el) return;
   ampliada = null; delete document.body.dataset.zoom;
   const p = el._casa;
   gsap.to("#velo", { autoAlpha: 0, duration: .4 });
-  gsap.to(el, { x: p.x, y: p.y, rotation: p.rot, scale: p.escala, duration: .55, ease: "power3.inOut",
+  gsap.to(el, { x: p.x, y: p.y, rotation: p.rot, scale: p.escala, duration: QUIETO ? 0 : .55, ease: "power3.inOut",
     onComplete: () => gsap.set(el, { zIndex: 10 + [...document.querySelectorAll(".polaroid")].indexOf(el) }) });
 }
 
@@ -377,7 +394,7 @@ function escribirHoja() {
 function seguirPalabra(span) {
   const hoja = $("#hoja");
   const fondo = span.offsetTop + span.offsetHeight + 40;
-  if (fondo > hoja.scrollTop + hoja.clientHeight) gsap.to(hoja, { scrollTop: fondo - hoja.clientHeight, duration: .5, ease: "power1.out" });
+  if (fondo > hoja.scrollTop + hoja.clientHeight) gsap.to(hoja, { scrollTop: fondo - hoja.clientHeight, duration: QUIETO ? 0 : .5, ease: "power1.out" });
 }
 
 async function mostrarCarta() {
@@ -390,6 +407,18 @@ async function mostrarCarta() {
   const sobre = $("#sobre").getBoundingClientRect();
   const dy = sobre.top + sobre.height / 2 - innerHeight / 2;
   const tl = gsap.timeline();
+  if (QUIETO) {
+    tl.to("#seguir", { autoAlpha: 0, duration: .3 })
+      .set(hoja, { xPercent: -50, yPercent: -50, zIndex: 70, autoAlpha: 0, visibility: "visible" })
+      .to(["#velo", hoja], { autoAlpha: 1, duration: .3 });
+    palabras.forEach((delParrafo) => {                                                  // párrafo por párrafo
+      tl.to(delParrafo, { opacity: 1, duration: .3, onStart: () => seguirPalabra(delParrafo[delParrafo.length - 1]) }, "+=.5");
+    });
+    tl.to(firma, { opacity: 1, duration: .3, onStart: () => seguirPalabra(firma) }, "+=.4");
+    await tl;
+    setStage("carta-lista");
+    return;
+  }
   tl.to("#seguir", { autoAlpha: 0, duration: .3 })
     .set(hoja, { xPercent: -50, yPercent: -50, y: dy, scale: .42, rotation: -3, zIndex: 2, visibility: "visible" })
     .to(hoja, { y: dy - sobre.height * .75, duration: .9, ease: "power2.out" })        // asoma del sobre

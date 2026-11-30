@@ -22,4 +22,9 @@ ok 390 844 "auto=1&hasta=fotos&tocar=2" fotos; info zoom=2
 # Task 4: la carta se escribe sola
 for tam in "390 844" "1440 900"; do ok $tam "auto=1" carta-lista; info hoja=dentro; done
 ok 390 844 "auto=1&larga=1" carta-lista; info hoja=dentro; info scroll=alfinal
+# Task 5: reducir movimiento
+for tam in "390 844" "1440 900"; do
+  ok $tam "auto=1&quieto=1" carta-lista; info hoja=dentro; info fuera=0
+  c=$(cuenta 'movimiento:reducido'); if [ "$c" -ge 1 ]; then echo "PASS   usa la versión quieta"; else echo "FAIL   no usó la versión quieta"; F=1; fi
+done
 exit $F
