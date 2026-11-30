@@ -337,6 +337,8 @@ function preparar() {
   $("#sobre").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
   if (params.get("auto")) {
     gsap.globalTimeline.timeScale(20);
+    gsap.ticker.lagSmoothing(0);   // en pruebas el reloj salta: que la animación no se frene
+    setInterval(() => gsap.ticker.tick(), 16);   // y Chrome de prueba a veces deja de mandar cuadros
     const veces = parseInt(params.get("toques"), 10) || 1;
     for (let i = 0; i < veces; i++) abrirSobre();
   }
