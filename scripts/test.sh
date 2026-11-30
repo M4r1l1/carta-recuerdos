@@ -27,4 +27,9 @@ for tam in "390 844" "1440 900"; do
   ok $tam "auto=1&quieto=1" carta-lista; info hoja=dentro; info fuera=0
   c=$(cuenta 'movimiento:reducido'); if [ "$c" -ge 1 ]; then echo "PASS   usa la versión quieta"; else echo "FAIL   no usó la versión quieta"; F=1; fi
 done
+# Revisión final: girar el teléfono
+MARCO="luego=844x390&cuando=cerrado" ok 390 844 "" cerrado; info fuera=0
+MARCO="luego=844x390&cuando=fotos" ok 390 844 "auto=1&hasta=fotos" fotos; info fuera=0
+# Revisión final: sin acceso al CDN de la animación, la carta igual abre
+BLOQUEAR=cdnjs.cloudflare.com ok 390 844 "auto=1&hasta=fotos" fotos; info fuera=0
 exit $F

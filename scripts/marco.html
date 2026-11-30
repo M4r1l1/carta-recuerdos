@@ -6,8 +6,15 @@
 const p = new URLSearchParams(location.search), f = document.getElementById('f');
 f.width = p.get('w'); f.height = p.get('h');
 f.src = '/index.html?' + (p.get('q') || '');
+// ?luego=ANCHOxALTO&cuando=<etapa>: al llegar a esa etapa, gira/cambia el tamaño de la pantalla
+let girado = false;
 setInterval(() => { try {
-  const d = f.contentDocument, W = f.width, H = f.height;
+  const d = f.contentDocument;
+  if (p.get('luego') && !girado && d.body.dataset.stage === (p.get('cuando') || 'cerrado')) {
+    girado = true; const [nw, nh] = p.get('luego').split('x'); f.width = nw; f.height = nh;
+    document.body.dataset.girado = '1';
+  }
+  const W = +f.width, H = +f.height;
   document.body.dataset.stage = d.body.dataset.stage || 'sin-etapa';
   // cuántas polaroids se salen de la pantalla, cuántas fotos rotas y cuál está ampliada
   const fuera = [...d.querySelectorAll('.polaroid')].filter(el => { const r = el.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1; }).length;
