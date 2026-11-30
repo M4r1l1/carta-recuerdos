@@ -10,12 +10,12 @@
 <script src="vendor/gsap.min.js"></script>  <!-- copia local de GSAP 3.12.5: abre aunque no haya internet -->
 <style>
   :root {
-    --fondo: #1d1816;
+    --fondo: #f6f0e4;            /* mismo papel de la carta */
     --tinta: #2f2722;
     --papel: #f4eee2;
     --cebolla: rgba(243, 239, 230, .78);
     --cebolla-fondo: rgba(226, 221, 211, .92);
-    --pista: #cdbfac;
+    --pista: #8a7a6a;
     --s: min(86vw, 440px);          /* ancho del sobre */
     --ruido: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
@@ -29,23 +29,16 @@
     font-family: 'Reenie Beanie', cursive;
   }
 
-  /* ---------- Fondo: papel oscuro + estrellas ---------- */
+  /* ---------- Fondo: papel color carta ---------- */
   #escena { position: fixed; inset: 0; overflow: hidden; }
   #escena::before {               /* textura de papel */
     content: ""; position: absolute; inset: 0;
-    background-image: var(--ruido); opacity: .35; mix-blend-mode: overlay; pointer-events: none;
+    background-image: var(--ruido); opacity: .3; mix-blend-mode: multiply; pointer-events: none;
   }
   #escena::after {                /* viñeta suave */
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(0,0,0,.55) 100%);
+    background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(120,96,70,.16) 100%);
   }
-  .estrella {
-    position: absolute; width: var(--t); height: var(--t);
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,.55));
-    animation: brillo 4.5s ease-in-out infinite; animation-delay: var(--d);
-    pointer-events: none;
-  }
-  @keyframes brillo { 0%,100% { opacity: .95; } 50% { opacity: .6; } }
 
   /* ---------- Sobre ---------- */
   /* Sin transform ni z-index en #sobre y #mesa: sus piezas se apilan
@@ -105,8 +98,8 @@
     animation: late 2.6s ease-in-out infinite; pointer-events: none;
   }
   @keyframes late { 0%,100% { opacity: .9; } 50% { opacity: .4; } }
-  @media (prefers-reduced-motion: reduce) { .estrella, #pista { animation: none; } }
-  .quieto .estrella, .quieto #pista { animation: none; }
+  @media (prefers-reduced-motion: reduce) { #pista { animation: none; } }
+  .quieto #pista { animation: none; }
 
   /* ---------- Mesa y polaroids ---------- */
   #mesa { position: absolute; inset: 0; pointer-events: none; }
@@ -121,7 +114,7 @@
   .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .polaroid .foto.sin-foto { background: linear-gradient(160deg, var(--tono, #e5dccd), #efe8db); }
   .polaroid .fecha { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.5em; line-height: 1.1; margin-top: .25em; color: #5a4b40; }
-  #velo { position: absolute; inset: 0; z-index: 50; background: rgba(10,8,7,.62); opacity: 0; visibility: hidden; }
+  #velo { position: absolute; inset: 0; z-index: 50; background: rgba(70,56,44,.38); opacity: 0; visibility: hidden; }
   #seguir {
     position: absolute; z-index: 40; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
     transform: translateX(-50%); opacity: 0; visibility: hidden;
@@ -145,15 +138,25 @@
   }
   #hoja::-webkit-scrollbar { display: none; }
   #hoja p { margin: 0 0 var(--lh); }
-  #hoja .p { display: inline-block; opacity: 0; }
-  #hoja .firma { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.5em; text-align: right; margin-top: .2em; opacity: 0; }
+  #hoja .firma { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.5em; text-align: right; margin-top: .2em; }
+  #cerrar {
+    position: absolute; z-index: 80; width: 40px; height: 40px; border-radius: 50%;
+    left: calc(50% + min(88vw, 560px) / 2 - 50px); top: calc(50% - min(80vh, 720px) / 2 + 10px);
+    display: grid; place-items: center; padding: 0; cursor: pointer;
+    color: #4a3d34; background: rgba(246,240,228,.9); border: 1px solid rgba(74,61,52,.25);
+    opacity: 0; visibility: hidden;
+  }
+  #cerrar svg { width: 18px; height: 18px; }
+  #hoja:focus { outline: none; }
+  #seguir:focus, #cerrar:focus { outline: none; }
+  #seguir:focus-visible, #cerrar:focus-visible { outline: 2px solid rgba(74,61,52,.45); outline-offset: 3px; }
+  #cerrar:hover { background: #fff; }
   @media (min-width: 700px) { #hoja { --lh: 40px; font-size: 32px; padding: 44px 52px 52px; } }
   .polaroid .frase { font-size: 1.5em; line-height: 1; padding-bottom: .6em; min-height: 2.2em; }
 </style>
 </head>
 <body>
 <div id="escena">
-  <div id="estrellas"></div>
   <div id="mesa"></div>
   <div id="sobre" role="button" aria-label="Abrir el sobre" tabindex="0">
     <div class="pieza sobre-espalda"></div>
@@ -166,7 +169,8 @@
   </div>
   <div id="pista">toca para abrir</div>
   <div id="velo"></div>
-  <article id="hoja" aria-live="polite"></article>
+  <article id="hoja" tabindex="-1" aria-label="La carta"></article>
+  <button id="cerrar" type="button" aria-label="Cerrar la carta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <button id="seguir" type="button">leer la carta</button>
 </div>
 
@@ -234,17 +238,6 @@ let esperaGiro;
 addEventListener("resize", () => { clearTimeout(esperaGiro); esperaGiro = setTimeout(reacomodar, 120); });
 const cuantoBajar = () => Math.min(window.innerHeight * .2, 190);
 
-function pintarEstrellas() {
-  const pos = [[8,12,22,-12],[84,9,18,20],[63,22,14,8],[16,38,16,30],[92,41,24,-6],[6,71,20,14],
-               [78,66,16,-22],[38,7,12,4],[50,88,18,26],[24,90,14,-30],[70,85,22,10],[96,90,12,0]];
-  const star = (r) => `<svg viewBox="0 0 24 24"><defs><linearGradient id="g${r}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c9ced6"/>
-      <stop offset=".6" stop-color="#868c96"/><stop offset="1" stop-color="#eef1f5"/></linearGradient></defs>
-      <path fill="url(#g${r})" stroke="#ffffff55" stroke-width=".4" d="M12 1.5l3 7.1 7.5.6-5.7 4.9 1.8 7.4L12 17.5l-6.6 4 1.8-7.4L1.5 9.2l7.5-.6z"/></svg>`;
-  $("#estrellas").innerHTML = pos.map(([x, y, t, r], i) =>
-    `<div class="estrella" style="left:${x}%;top:${y}%;--t:${Math.round(t * 1.35)}px;--d:${(i * .37) % 4}s;transform:rotate(${r}deg)">${star(i)}</div>`).join("");
-}
-
 function crearPolaroid(rec, i) {
   const el = document.createElement("figure");
   el.className = "polaroid";
@@ -281,7 +274,6 @@ function guardarEnSobre() {
 function montar() {
   document.documentElement.style.setProperty("--sello", CARTA.sello);
   $("#para").textContent = CARTA.para;
-  pintarEstrellas();
   const mesa = $("#mesa");
   recuerdos().forEach((r, i) => mesa.appendChild(crearPolaroid(r, i)));
   guardarEnSobre();
@@ -390,37 +382,30 @@ function devolver() {
     onComplete: () => gsap.set(el, { zIndex: 10 + [...document.querySelectorAll(".polaroid")].indexOf(el) }) });
 }
 
-/* ---------- Etapa 4: la carta se escribe sola ---------- */
+/* ---------- Etapa 4: la carta (aparece completa y se puede cerrar) ---------- */
 function textoCarta() {
   return params.get("larga") ? Array(4).fill(CARTA.carta).join("\n\n") : CARTA.carta;
 }
 
-function escribirHoja() {
+function llenarHoja() {
   const hoja = $("#hoja");
   hoja.innerHTML = "";
-  const palabras = [];
   textoCarta().split(/\n\s*\n/).forEach((parrafo) => {
     const p = document.createElement("p");
-    const delParrafo = [];
-    parrafo.trim().split(/\s+/).forEach((w, i) => {
-      if (i) p.append(" ");
-      const span = document.createElement("span");
-      span.className = "p"; span.textContent = w;
-      p.append(span); delParrafo.push(span);
-    });
-    hoja.append(p); palabras.push(delParrafo);
+    p.textContent = parrafo.trim();
+    hoja.append(p);
   });
   const firma = document.createElement("div");
   firma.className = "firma"; firma.textContent = CARTA.firma;
   hoja.append(firma);
-  return { palabras, firma };
+  hoja.scrollTop = 0;
 }
 
-/* La hoja sigue la última palabra escrita si el texto pasa del borde. */
-function seguirPalabra(span) {
-  const hoja = $("#hoja");
-  const fondo = span.offsetTop + span.offsetHeight + 40;
-  if (fondo > hoja.scrollTop + hoja.clientHeight) gsap.to(hoja, { scrollTop: fondo - hoja.clientHeight, duration: QUIETO ? 0 : .5, ease: "power1.out" });
+/* Cuánto hay que mover la hoja para que quede "dentro" del sobre. */
+function dentroDelSobre() {
+  const sobre = $("#sobre").getBoundingClientRect();
+  const dy = sobre.top + sobre.height / 2 - innerHeight / 2;
+  return { dy, alto: sobre.height };
 }
 
 async function mostrarCarta() {
@@ -428,44 +413,56 @@ async function mostrarCarta() {
   devolver();
   setStage("carta");
   await document.fonts.ready;
-  const { palabras, firma } = escribirHoja();
+  llenarHoja();
   const hoja = $("#hoja");
-  const sobre = $("#sobre").getBoundingClientRect();
-  const dy = sobre.top + sobre.height / 2 - innerHeight / 2;
+  const { dy, alto } = dentroDelSobre();
   const tl = gsap.timeline();
+  tl.to("#seguir", { autoAlpha: 0, duration: .3 });
   if (QUIETO) {
-    tl.to("#seguir", { autoAlpha: 0, duration: .3 })
-      .set(hoja, { xPercent: -50, yPercent: -50, zIndex: 70, autoAlpha: 0, visibility: "visible" })
+    tl.set(hoja, { xPercent: -50, yPercent: -50, y: 0, scale: 1, rotation: 0, zIndex: 70, autoAlpha: 0 })
       .to(["#velo", hoja], { autoAlpha: 1, duration: .3 });
-    palabras.forEach((delParrafo) => {                                                  // párrafo por párrafo
-      tl.to(delParrafo, { opacity: 1, duration: .3, onStart: () => seguirPalabra(delParrafo[delParrafo.length - 1]) }, "+=.5");
-    });
-    tl.to(firma, { opacity: 1, duration: .3, onStart: () => seguirPalabra(firma) }, "+=.4");
-    await tl;
-    setStage("carta-lista");
-    return;
+  } else {
+    tl.set(hoja, { xPercent: -50, yPercent: -50, y: dy, scale: .42, rotation: -3, zIndex: 2, autoAlpha: 1 })
+      .to(hoja, { y: dy - alto * .75, duration: .9, ease: "power2.out" })             // asoma del sobre
+      .set(hoja, { zIndex: 70 })
+      .to("#velo", { autoAlpha: 1, duration: .8 }, "<")                                 // las fotos quedan atrás
+      .to(hoja, { y: 0, scale: 1, rotation: 0, duration: 1.1, ease: "power3.inOut" }, "<");
   }
-  tl.to("#seguir", { autoAlpha: 0, duration: .3 })
-    .set(hoja, { xPercent: -50, yPercent: -50, y: dy, scale: .42, rotation: -3, zIndex: 2, visibility: "visible" })
-    .to(hoja, { y: dy - sobre.height * .75, duration: .9, ease: "power2.out" })        // asoma del sobre
-    .set(hoja, { zIndex: 70 })
-    .to("#velo", { autoAlpha: 1, duration: .8 }, "<")                                    // las fotos se oscurecen
-    .to(hoja, { y: 0, scale: 1, rotation: 0, duration: 1.1, ease: "power3.inOut" }, "<");
-  palabras.forEach((delParrafo, n) => {
-    delParrafo.forEach((span) => {
-      tl.to(span, { opacity: 1, duration: .25, ease: "none", onStart: () => seguirPalabra(span) }, "+=.065");
-    });
-    if (n < palabras.length - 1) tl.to({}, { duration: .45 });                            // pausa entre párrafos
-  });
-  tl.to(firma, { opacity: 1, duration: .8, onStart: () => seguirPalabra(firma) }, "+=.4");
+  tl.to("#cerrar", { autoAlpha: 1, duration: .3 });
   await tl;
-  await new Promise((r) => setTimeout(r, 600));                                         // deja terminar el último scroll
   setStage("carta-lista");
+  hoja.focus({ preventScroll: true });
+  if (params.get("cerrar")) cerrarCarta();
+}
+
+/* La carta vuelve a guardarse en el sobre y se regresa a las fotos. */
+async function cerrarCarta() {
+  if (document.body.dataset.stage !== "carta-lista") return;
+  setStage("cerrando-carta");
+  const hoja = $("#hoja");
+  const { dy, alto } = dentroDelSobre();
+  const tl = gsap.timeline();
+  tl.to("#cerrar", { autoAlpha: 0, duration: .2 });
+  if (QUIETO) {
+    tl.to(["#velo", hoja], { autoAlpha: 0, duration: .3 });
+  } else {
+    tl.to(hoja, { y: dy - alto * .75, scale: .42, rotation: -3, duration: .9, ease: "power3.inOut" })
+      .to("#velo", { autoAlpha: 0, duration: .7 }, "<")
+      .set(hoja, { zIndex: 2 })
+      .to(hoja, { y: dy, duration: .6, ease: "power2.in" })                              // se guarda en el sobre
+      .set(hoja, { autoAlpha: 0 });
+  }
+  tl.to("#seguir", { autoAlpha: 1, duration: .4 });
+  await tl;
+  setStage("fotos");
+  $("#seguir").focus({ preventScroll: true });
 }
 
 function preparar() {
   $("#mesa").addEventListener("click", (e) => ampliar(e.target.closest(".polaroid")));
-  $("#velo").addEventListener("click", devolver);
+  $("#velo").addEventListener("click", () => (document.body.dataset.stage === "carta-lista" ? cerrarCarta() : devolver()));
+  $("#cerrar").addEventListener("click", cerrarCarta);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrarCarta(); devolver(); } });
   $("#seguir").addEventListener("click", () => { devolver(); if (typeof mostrarCarta === "function") mostrarCarta(); });
   const abrir = () => abrirSobre();
   $("#sobre").addEventListener("click", abrir);

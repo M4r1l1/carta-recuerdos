@@ -20,8 +20,9 @@ setInterval(() => { try {
   const fuera = [...d.querySelectorAll('.polaroid')].filter(el => { const r = el.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1; }).length;
   const rotas = [...d.querySelectorAll('.polaroid img')].filter(i => i.complete && !i.naturalWidth).length;
   const h = d.querySelector('#hoja'), rh = h && h.getBoundingClientRect();
-  const hoja = !h || !rh.width ? 'no' : (rh.left < -1 || rh.top < -1 || rh.right > W + 1 || rh.bottom > H + 1 ? 'fuera' : 'dentro');
+  const hoja = !h || !rh.width || getComputedStyle(h).visibility === 'hidden' ? 'no' : (rh.left < -1 || rh.top < -1 || rh.right > W + 1 || rh.bottom > H + 1 ? 'fuera' : 'dentro');
   const fin = h && h.scrollHeight > h.clientHeight ? (h.scrollTop + h.clientHeight >= h.scrollHeight - 4 ? 'alfinal' : 'arriba') : 'sinscroll';
-  document.body.dataset.info = `fuera=${fuera} rotas=${rotas} zoom=${d.body.dataset.zoom || '-'} hoja=${hoja} scroll=${fin}`;
+  const estrellas = d.querySelectorAll('.estrella').length;
+  document.body.dataset.info = `estrellas=${estrellas} fuera=${fuera} rotas=${rotas} zoom=${d.body.dataset.zoom || '-'} hoja=${hoja} scroll=${fin}`;
 } catch (e) {} }, 50);
 </script>

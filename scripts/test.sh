@@ -21,10 +21,15 @@ done
 ok 390 844 "auto=1&hasta=fotos&tocar=2" fotos; info zoom=2
 # Task 4: la carta se escribe sola
 for tam in "390 844" "1440 900"; do ok $tam "auto=1" carta-lista; info hoja=dentro; done
-ok 390 844 "auto=1&larga=1" carta-lista; info hoja=dentro; info scroll=alfinal
+ok 390 844 "auto=1&larga=1" carta-lista; info hoja=dentro; info scroll=arriba
+# Ronda 2 (Lina): sin estrellas, carta completa de una vez, se puede cerrar
+ok 390 844 "" cerrado; info estrellas=0
+ok 390 844 "auto=1&cerrar=1" fotos; info hoja=no
+c=$(cuenta '"palabra:'); if [ "$c" = 0 ]; then echo "PASS   la carta no se anima palabra por palabra"; else echo "FAIL   $c palabras animadas"; F=1; fi
 # Task 5: reducir movimiento
 for tam in "390 844" "1440 900"; do
   ok $tam "auto=1&quieto=1" carta-lista; info hoja=dentro; info fuera=0
+
   c=$(cuenta 'movimiento:reducido'); if [ "$c" -ge 1 ]; then echo "PASS   usa la versión quieta"; else echo "FAIL   no usó la versión quieta"; F=1; fi
 done
 # Revisión final: girar el teléfono

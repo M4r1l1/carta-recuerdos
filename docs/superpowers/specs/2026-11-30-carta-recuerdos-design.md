@@ -13,7 +13,13 @@ Referencias (Pinterest):
 ## Cómo sabemos que funcionó
 Se le muestra a alguien sin explicación. Si abre el sobre solo, recorre las fotos y lee la carta hasta el final, funciona. Falla si se siente como una página web y no como un regalo.
 
-## Recorrido
+## Cambios del 2026-11-30 (ronda 2, Lina)
+- Sin estrellas.
+- Fondo del mismo color y textura de la carta (crema).
+- La carta aparece completa (no palabra por palabra).
+- La carta se puede cerrar (✕, tocar fuera o Esc): vuelve al sobre y regresa a las fotos.
+
+## Recorrido (versión original)
 1. Fondo oscuro con textura de papel y estrellitas plateadas (confirmado por Lina). Sobre de papel cebolla translúcido con sello de color y el nombre del destinatario en cursiva. Pista pequeña: "toca para abrir".
 2. Al tocar: el sello se despega y la solapa se abre.
 3. Salen 5 fotos tipo polaroid, una por una, y quedan regadas como sobre una mesa. Cada una con fecha y frase corta a mano.
