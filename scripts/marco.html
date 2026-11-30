@@ -6,5 +6,12 @@
 const p = new URLSearchParams(location.search), f = document.getElementById('f');
 f.width = p.get('w'); f.height = p.get('h');
 f.src = '/index.html?' + (p.get('q') || '');
-setInterval(() => { try { document.body.dataset.stage = f.contentDocument.body.dataset.stage || 'sin-etapa'; } catch (e) {} }, 50);
+setInterval(() => { try {
+  const d = f.contentDocument, W = f.width, H = f.height;
+  document.body.dataset.stage = d.body.dataset.stage || 'sin-etapa';
+  // cuántas polaroids se salen de la pantalla, cuántas fotos rotas y cuál está ampliada
+  const fuera = [...d.querySelectorAll('.polaroid')].filter(el => { const r = el.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1; }).length;
+  const rotas = [...d.querySelectorAll('.polaroid img')].filter(i => i.complete && !i.naturalWidth).length;
+  document.body.dataset.info = `fuera=${fuera} rotas=${rotas} zoom=${d.body.dataset.zoom || '-'}`;
+} catch (e) {} }, 50);
 </script>

@@ -17,4 +17,6 @@ NOMBRE="capturas/${W}x${H}-$(echo "${Q:-inicio}" | tr '&=' '_-').png"
 VW=$(( W < 500 ? 500 : W ))
 FLAGS=(--headless --disable-gpu --hide-scrollbars --virtual-time-budget=${TIEMPO:-15000} --window-size=$VW,$((H+90)))
 "$CHROME" "${FLAGS[@]}" --screenshot="$NOMBRE" "$URL" >/dev/null 2>&1
-"$CHROME" "${FLAGS[@]}" --enable-logging=stderr --v=0 --dump-dom "$URL" 2>capturas/consola.log | grep -o 'data-stage="[^"]*"' | head -1
+"$CHROME" "${FLAGS[@]}" --enable-logging=stderr --v=0 --dump-dom "$URL" 2>capturas/consola.log > capturas/dom.html
+grep -o 'data-stage="[^"]*"' capturas/dom.html | head -1
+grep -o 'data-info="[^"]*"' capturas/dom.html | head -1 | sed 's/data-info=//; s/"//g'

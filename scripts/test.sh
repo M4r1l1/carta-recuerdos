@@ -2,7 +2,7 @@
 # Corre todos los chequeos. Sale con error si alguno falla.
 cd "$(dirname "$0")/.."
 F=0
-ok(){ local got; got=$(scripts/verificar.sh "$1" "$2" "$3" 2>&1); if [ "$got" = "data-stage=\"$4\"" ]; then echo "PASS $1x$2 [$3] → $4"; else echo "FAIL $1x$2 [$3] esperaba $4, salió: $got"; F=1; fi; }
+ok(){ local got; got=$(scripts/verificar.sh "$1" "$2" "$3" 2>&1 | head -1); INFO=$(cat capturas/dom.html | grep -o 'data-info="[^"]*"' | sed 's/data-info=//; s/"//g'); if [ "$got" = "data-stage=\"$4\"" ]; then echo "PASS $1x$2 [$3] → $4"; else echo "FAIL $1x$2 [$3] esperaba $4, salió: $got"; F=1; fi; }
 ok 390 844 "" cerrado
 ok 1440 900 "" cerrado
 cuenta(){ grep -c "$1" capturas/consola.log; }
@@ -11,4 +11,12 @@ ok 390 844 "auto=1&hasta=abierto" abierto
 ok 1440 900 "auto=1&hasta=abierto" abierto
 ok 390 844 "auto=1&hasta=abierto&toques=3" abierto
 c=$(cuenta 'abrirSobre:inicio'); if [ "$c" = 1 ]; then echo "PASS toques repetidos → 1 apertura"; else echo "FAIL toques repetidos → $c aperturas"; F=1; fi
+info(){ case " $INFO " in *" $1 "*) echo "PASS   $1";; *) echo "FAIL   esperaba $1, salió: $INFO"; F=1;; esac; }
+# Task 3: fotos sobre la mesa (sin salirse, sin íconos rotos)
+for tam in "390 844" "1440 900"; do
+  for q in "auto=1&hasta=fotos" "auto=1&hasta=fotos&n=8" "auto=1&hasta=fotos&n=1"; do
+    ok $tam "$q" fotos; info fuera=0; info rotas=0
+  done
+done
+ok 390 844 "auto=1&hasta=fotos&tocar=2" fotos; info zoom=2
 exit $F

@@ -119,6 +119,15 @@
   .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .polaroid .foto.sin-foto { background: linear-gradient(160deg, var(--tono, #e5dccd), #efe8db); }
   .polaroid .fecha { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.5em; line-height: 1.1; margin-top: .25em; color: #5a4b40; }
+  #velo { position: absolute; inset: 0; z-index: 50; background: rgba(10,8,7,.62); opacity: 0; visibility: hidden; }
+  #seguir {
+    position: absolute; z-index: 40; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); opacity: 0; visibility: hidden;
+    font: inherit; font-size: 28px; color: var(--papel); background: rgba(244,238,226,.08);
+    border: 1px solid rgba(244,238,226,.35); border-radius: 999px; padding: .15em 1.1em .3em; cursor: pointer; white-space: nowrap;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  #seguir:hover { background: rgba(244,238,226,.16); }
   .polaroid .frase { font-size: 1.5em; line-height: 1; padding-bottom: .6em; min-height: 2.2em; }
 </style>
 </head>
@@ -136,6 +145,8 @@
     <div class="etiqueta" id="para"></div>
   </div>
   <div id="pista">toca para abrir</div>
+  <div id="velo"></div>
+  <button id="seguir" type="button">leer la carta</button>
 </div>
 
 <script>
@@ -253,7 +264,74 @@ function abrirSobre() {
   });
 }
 
+/* ---------- Etapa 3: las fotos salen a la mesa ---------- */
+function azar(i, k) { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }
+
+/* Posición fija (sin azar real) de la foto i: reparte en una cuadrícula
+   suelta que llena la pantalla, con un poco de desorden y giro. */
+function posicionFoto(i, total, ancho, alto, tarjeta) {
+  const margen = 14, abajo = 84;                  // abajo: espacio para el botón
+  const aw = ancho - margen * 2, ah = alto - margen - abajo;
+  const r = tarjeta.h / tarjeta.w;
+  const cols = Math.max(1, Math.min(total, Math.round(Math.sqrt(total * aw * r / ah))));
+  const filas = Math.ceil(total / cols);
+  const cw = aw / cols, ch = ah / filas;
+  const fila = Math.floor(i / cols), enFila = Math.min(cols, total - fila * cols), col = i % cols;
+  const escala = Math.min(1.25, (cw * .86) / tarjeta.w, (ch * .86) / tarjeta.h);
+  const rot = (azar(i, 1) - .5) * 14;               // entre -7° y 7°
+  const libreX = Math.max(0, cw - tarjeta.w * escala * 1.08) / 2, libreY = Math.max(0, ch - tarjeta.h * escala * 1.08) / 2;
+  const cx = margen + (aw - enFila * cw) / 2 + col * cw + cw / 2 + (azar(i, 2) - .5) * 2 * libreX;
+  const cy = margen + fila * ch + ch / 2 + (azar(i, 3) - .5) * 2 * libreY;
+  return { x: cx - tarjeta.w / 2, y: cy - (tarjeta.h * escala) / 2, rot, escala };
+}
+
+function soltarFotos() {
+  if (document.body.dataset.stage !== "abierto") return Promise.resolve();
+  setStage("saliendo");
+  const fotos = [...document.querySelectorAll(".polaroid")];
+  const tl = gsap.timeline();
+  fotos.forEach((el, i) => {
+    const t = { w: el.offsetWidth, h: el.offsetHeight };
+    const p = posicionFoto(i, fotos.length, innerWidth, innerHeight, t);
+    el._casa = p;
+    const arriba = $("#sobre").getBoundingClientRect().top - t.h * .55;
+    tl.to(el, { y: arriba, rotation: 0, duration: .55, ease: "power2.out" }, i * .45)      // sale del sobre
+      .set(el, { zIndex: 10 + i })
+      .to(el, { x: p.x, y: p.y, rotation: p.rot, scale: p.escala, duration: .9, ease: "power3.out" }); // cae en la mesa
+  });
+  tl.to("#seguir", { autoAlpha: 1, duration: .6 }, "+=.3");
+  return tl.then(() => {
+    setStage("fotos");
+    if (params.get("tocar")) ampliar(fotos[parseInt(params.get("tocar"), 10)]);
+    else if (params.get("auto") && sigue("fotos") && typeof mostrarCarta === "function") return mostrarCarta();
+  });
+}
+
+let ampliada = null;
+function ampliar(el) {
+  if (!el || document.body.dataset.stage !== "fotos") return;
+  if (ampliada) return devolver();
+  ampliada = el;
+  document.body.dataset.zoom = [...document.querySelectorAll(".polaroid")].indexOf(el);
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const z = Math.min(innerWidth * .86 / w, innerHeight * .78 / h);
+  gsap.set(el, { zIndex: 60 });
+  gsap.to("#velo", { autoAlpha: 1, duration: .4 });
+  gsap.to(el, { x: innerWidth / 2 - w / 2, y: innerHeight / 2 - (h * z) / 2, rotation: 0, scale: z, duration: .6, ease: "power3.out" });
+}
+function devolver() {
+  const el = ampliada; if (!el) return;
+  ampliada = null; delete document.body.dataset.zoom;
+  const p = el._casa;
+  gsap.to("#velo", { autoAlpha: 0, duration: .4 });
+  gsap.to(el, { x: p.x, y: p.y, rotation: p.rot, scale: p.escala, duration: .55, ease: "power3.inOut",
+    onComplete: () => gsap.set(el, { zIndex: 10 + [...document.querySelectorAll(".polaroid")].indexOf(el) }) });
+}
+
 function preparar() {
+  $("#mesa").addEventListener("click", (e) => ampliar(e.target.closest(".polaroid")));
+  $("#velo").addEventListener("click", devolver);
+  $("#seguir").addEventListener("click", () => { devolver(); if (typeof mostrarCarta === "function") mostrarCarta(); });
   const abrir = () => abrirSobre();
   $("#sobre").addEventListener("click", abrir);
   $("#sobre").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
