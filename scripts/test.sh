@@ -19,4 +19,7 @@ for tam in "390 844" "1440 900"; do
   done
 done
 ok 390 844 "auto=1&hasta=fotos&tocar=2" fotos; info zoom=2
+# Task 4: la carta se escribe sola
+for tam in "390 844" "1440 900"; do ok $tam "auto=1" carta-lista; info hoja=dentro; done
+ok 390 844 "auto=1&larga=1" carta-lista; info hoja=dentro; info scroll=alfinal
 exit $F

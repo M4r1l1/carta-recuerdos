@@ -128,6 +128,24 @@
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
   #seguir:hover { background: rgba(244,238,226,.16); }
+  /* ---------- Carta ---------- */
+  #hoja {
+    --lh: 36px;
+    position: absolute; left: 50%; top: 50%; z-index: 2; visibility: hidden;
+    width: min(88vw, 560px); height: min(80vh, 720px);
+    overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain;
+    padding: 34px 30px 40px; border-radius: 3px;
+    background-color: #f6f0e4;
+    background-image: var(--ruido), repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), rgba(110,130,165,.2) calc(var(--lh) - 1px) var(--lh));
+    background-attachment: local; background-position: 0 0, 0 33px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.25);
+    font-size: 29px; line-height: var(--lh); color: #2c2520;
+  }
+  #hoja::-webkit-scrollbar { display: none; }
+  #hoja p { margin: 0 0 var(--lh); }
+  #hoja .p { display: inline-block; opacity: 0; }
+  #hoja .firma { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.5em; text-align: right; margin-top: .2em; opacity: 0; }
+  @media (min-width: 700px) { #hoja { --lh: 40px; font-size: 32px; padding: 44px 52px 52px; } }
   .polaroid .frase { font-size: 1.5em; line-height: 1; padding-bottom: .6em; min-height: 2.2em; }
 </style>
 </head>
@@ -146,6 +164,7 @@
   </div>
   <div id="pista">toca para abrir</div>
   <div id="velo"></div>
+  <article id="hoja" aria-live="polite"></article>
   <button id="seguir" type="button">leer la carta</button>
 </div>
 
@@ -326,6 +345,67 @@ function devolver() {
   gsap.to("#velo", { autoAlpha: 0, duration: .4 });
   gsap.to(el, { x: p.x, y: p.y, rotation: p.rot, scale: p.escala, duration: .55, ease: "power3.inOut",
     onComplete: () => gsap.set(el, { zIndex: 10 + [...document.querySelectorAll(".polaroid")].indexOf(el) }) });
+}
+
+/* ---------- Etapa 4: la carta se escribe sola ---------- */
+function textoCarta() {
+  return params.get("larga") ? Array(4).fill(CARTA.carta).join("\n\n") : CARTA.carta;
+}
+
+function escribirHoja() {
+  const hoja = $("#hoja");
+  hoja.innerHTML = "";
+  const palabras = [];
+  textoCarta().split(/\n\s*\n/).forEach((parrafo) => {
+    const p = document.createElement("p");
+    const delParrafo = [];
+    parrafo.trim().split(/\s+/).forEach((w, i) => {
+      if (i) p.append(" ");
+      const span = document.createElement("span");
+      span.className = "p"; span.textContent = w;
+      p.append(span); delParrafo.push(span);
+    });
+    hoja.append(p); palabras.push(delParrafo);
+  });
+  const firma = document.createElement("div");
+  firma.className = "firma"; firma.textContent = CARTA.firma;
+  hoja.append(firma);
+  return { palabras, firma };
+}
+
+/* La hoja sigue la última palabra escrita si el texto pasa del borde. */
+function seguirPalabra(span) {
+  const hoja = $("#hoja");
+  const fondo = span.offsetTop + span.offsetHeight + 40;
+  if (fondo > hoja.scrollTop + hoja.clientHeight) gsap.to(hoja, { scrollTop: fondo - hoja.clientHeight, duration: .5, ease: "power1.out" });
+}
+
+async function mostrarCarta() {
+  if (document.body.dataset.stage !== "fotos") return;
+  devolver();
+  setStage("carta");
+  await document.fonts.ready;
+  const { palabras, firma } = escribirHoja();
+  const hoja = $("#hoja");
+  const sobre = $("#sobre").getBoundingClientRect();
+  const dy = sobre.top + sobre.height / 2 - innerHeight / 2;
+  const tl = gsap.timeline();
+  tl.to("#seguir", { autoAlpha: 0, duration: .3 })
+    .set(hoja, { xPercent: -50, yPercent: -50, y: dy, scale: .42, rotation: -3, zIndex: 2, visibility: "visible" })
+    .to(hoja, { y: dy - sobre.height * .75, duration: .9, ease: "power2.out" })        // asoma del sobre
+    .set(hoja, { zIndex: 70 })
+    .to("#velo", { autoAlpha: 1, duration: .8 }, "<")                                    // las fotos se oscurecen
+    .to(hoja, { y: 0, scale: 1, rotation: 0, duration: 1.1, ease: "power3.inOut" }, "<");
+  palabras.forEach((delParrafo, n) => {
+    delParrafo.forEach((span) => {
+      tl.to(span, { opacity: 1, duration: .25, ease: "none", onStart: () => seguirPalabra(span) }, "+=.065");
+    });
+    if (n < palabras.length - 1) tl.to({}, { duration: .45 });                            // pausa entre párrafos
+  });
+  tl.to(firma, { opacity: 1, duration: .8, onStart: () => seguirPalabra(firma) }, "+=.4");
+  await tl;
+  await new Promise((r) => setTimeout(r, 600));                                         // deja terminar el último scroll
+  setStage("carta-lista");
 }
 
 function preparar() {
