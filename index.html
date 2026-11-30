@@ -110,15 +110,16 @@
   #mesa { position: absolute; inset: 0; pointer-events: none; }
   .polaroid {
     position: absolute; z-index: 2; pointer-events: auto;
-    width: calc(var(--s) * .44); padding: 7% 7% 0;
+    width: calc(var(--s) * .44); padding: calc(var(--s) * .03) calc(var(--s) * .03) 0;
+    font-size: calc(var(--s) * .045);
     background: #fbf8f1; border-radius: 2px;
     box-shadow: 0 10px 24px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.2);
   }
   .polaroid .foto { aspect-ratio: 1; overflow: hidden; background: var(--tono, #d9cfc0); }
   .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .polaroid .foto.sin-foto { background: linear-gradient(160deg, var(--tono, #e5dccd), #efe8db); }
-  .polaroid .fecha { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.35em; line-height: 1.1; margin-top: .25em; color: #5a4b40; }
-  .polaroid .frase { font-size: 1.25em; line-height: 1; padding-bottom: .6em; min-height: 2.2em; }
+  .polaroid .fecha { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.5em; line-height: 1.1; margin-top: .25em; color: #5a4b40; }
+  .polaroid .frase { font-size: 1.5em; line-height: 1; padding-bottom: .6em; min-height: 2.2em; }
 </style>
 </head>
 <body>
@@ -226,7 +227,45 @@ function montar() {
   setStage("cerrado");
 }
 
+/* ---------- Etapa 2: abrir el sobre ---------- */
+const sigue = (etapa) => params.get("hasta") !== etapa;
+
+function abrirSobre() {
+  if (document.body.dataset.stage !== "cerrado") return Promise.resolve();
+  console.log("abrirSobre:inicio");
+  setStage("abriendo");
+  const bajar = Math.min(window.innerHeight * .2, 190);   // deja espacio arriba para las fotos
+  const tl = gsap.timeline();
+  tl.to("#pista", { autoAlpha: 0, duration: .4 })
+    // el sello se despega: se levanta, gira y cae fuera
+    .to("#sello", { y: -14, scale: 1.12, rotation: -18, duration: .35, ease: "power2.out" }, "<")
+    .to("#sello", { y: window.innerHeight, rotation: 140, duration: 1, ease: "power2.in" })
+    .to("#sello", { autoAlpha: 0, duration: .3 }, "-=.3")
+    // la solapa se abre hacia atrás
+    .to("#solapa", { rotationX: 180, transformPerspective: 900, duration: 1.1, ease: "power2.inOut" }, "-=.9")
+    .set("#solapa", { zIndex: 0 }, "-=.55")
+    // el sobre baja un poco
+    .to("#sobre", { marginTop: bajar, duration: 1, ease: "power2.inOut" }, "-=.4")   /* sin transform: así no tapa las fotos */
+    .to(".polaroid", { y: `+=${bajar}`, duration: 1, ease: "power2.inOut" }, "<");
+  return tl.then(() => {
+    setStage("abierto");
+    if (sigue("abierto") && typeof soltarFotos === "function") return soltarFotos();
+  });
+}
+
+function preparar() {
+  const abrir = () => abrirSobre();
+  $("#sobre").addEventListener("click", abrir);
+  $("#sobre").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
+  if (params.get("auto")) {
+    gsap.globalTimeline.timeScale(20);
+    const veces = parseInt(params.get("toques"), 10) || 1;
+    for (let i = 0; i < veces; i++) abrirSobre();
+  }
+}
+
 montar();
+preparar();
 </script>
 </body>
 </html>
