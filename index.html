@@ -6,17 +6,20 @@
 <title>Una carta para ti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&family=Mrs+Saint+Delafield&family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
 <script src="vendor/gsap.min.js"></script>  <!-- copia local de GSAP 3.12.5: abre aunque no haya internet -->
 <style>
   :root {
-    --fondo: #f6f0e4;            /* mismo papel de la carta */
+    --fondo: #b7c5ba;            /* papel verde salvia, como la referencia */
+    --marca: rgba(52, 60, 55, .3); /* líneas de corte del fondo */
     --tinta: #2f2722;
     --papel: #f4eee2;
     --cebolla: rgba(243, 239, 230, .78);
     --cebolla-fondo: rgba(226, 221, 211, .92);
-    --pista: #8a7a6a;
-    --s: min(86vw, 440px);          /* ancho del sobre */
+    --pista: #4a524c;
+    --s: min(86vw, 440px, 80vh);    /* ancho del sobre */
+    --tinta-fondo: #343b36;         /* texto del fondo */
+    --manchas: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .5  0 0 0 0 .46  0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
     --ruido: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
   * { box-sizing: border-box; }
@@ -29,16 +32,15 @@
     font-family: 'Reenie Beanie', cursive;
   }
 
-  /* ---------- Fondo: papel color carta ---------- */
+  /* ---------- Fondo: papel verde con marcas de corte ---------- */
   #escena { position: fixed; inset: 0; overflow: hidden; }
-  #escena::before {               /* textura de papel */
-    content: ""; position: absolute; inset: 0;
-    background-image: var(--ruido); opacity: .3; mix-blend-mode: multiply; pointer-events: none;
-  }
-  #escena::after {                /* viñeta suave */
+  #escena::before {               /* textura de papel: fibras finas + manchas grandes */
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(120,96,70,.16) 100%);
+    background-image: var(--ruido), var(--manchas); background-size: 220px, 600px;
+    opacity: .5; mix-blend-mode: multiply;
   }
+  #marcas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #marcas path, #marcas rect { fill: none; stroke: var(--marca); stroke-width: 1; }
 
   /* ---------- Sobre ---------- */
   /* Sin transform ni z-index en #sobre y #mesa: sus piezas se apilan
@@ -49,13 +51,14 @@
     cursor: pointer;
   }
   .pieza { position: absolute; inset: 0; }
+  /* Capas: fotos en la mesa 10–19 · espalda 30 · fotos guardadas 31 · carta 32 · bolsillo 33 · solapa 34 · sello 35 */
   .sobre-espalda {
-    z-index: 1; border-radius: 4px;
+    z-index: 30; border-radius: 4px;
     background: var(--cebolla-fondo);
     box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.25);
   }
   .sobre-bolsillo {
-    z-index: 3; border-radius: 0 0 4px 4px;
+    z-index: 33; border-radius: 0 0 4px 4px;
     background: var(--cebolla); backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px);
     clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
   }
@@ -69,60 +72,101 @@
       linear-gradient(to top left,  transparent calc(50% - 1px), rgba(120,110,95,.22) 50%, transparent calc(50% + 1px)) right bottom / 50% 100% no-repeat;
   }
   #solapa {
-    z-index: 4; height: 62%; bottom: auto;
+    z-index: 34; height: 62%; bottom: auto;
     transform-origin: 50% 0; transform: perspective(900px) rotateX(0deg);
     background: linear-gradient(to bottom, rgba(236,231,220,.94), rgba(244,240,231,.9));
     clip-path: polygon(0 0, 100% 0, 50% 100%);
     filter: drop-shadow(0 2px 2px rgba(0,0,0,.12));
   }
-  #sello {
-    position: absolute; z-index: 5;
-    width: calc(var(--s) * .14); aspect-ratio: 1; border-radius: 50%;
-    left: calc(50% - var(--s) * .07); top: calc(var(--s) * .339);
-    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 45%), var(--sello, #8e2b2b);
-    box-shadow: inset 0 -2px 3px rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.3);
-    display: grid; place-items: center;
+  .sello {                        /* sello de cera: borde irregular, color plano, sirena hundida */
+    position: absolute; z-index: 35;  /* abajo, donde se cruzan los pliegues del sobre */
+    width: calc(var(--s) * .17); aspect-ratio: 1;
+    left: calc(50% - var(--s) * .085); top: calc(var(--s) * .47);
+    filter: drop-shadow(0 1.5px 1.2px rgba(0,0,0,.28));
   }
-  #sello svg { width: 46%; opacity: .55; }
-  .etiqueta {
-    position: absolute; z-index: 5; right: 7%; bottom: 10%;
-    padding: .2em .8em .35em; background: rgba(250,248,243,.92);
-    box-shadow: 0 1px 2px rgba(0,0,0,.12);
-    font-family: 'Mrs Saint Delafield', cursive; font-size: calc(var(--s) * .085); line-height: 1; color: var(--tinta);
-    transform: rotate(-2deg);
-  }
+  .sello svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .sello .cera { fill: var(--sello, #8e2b2b); }
+  .sello .hundido { fill: color-mix(in srgb, var(--sello, #8e2b2b) 86%, #000); }
+  .sello .aro { fill: none; stroke: color-mix(in srgb, var(--sello, #8e2b2b) 70%, #000); stroke-width: 1.6; opacity: .7; }
+  .sello .luz { fill: none; stroke: color-mix(in srgb, var(--sello, #8e2b2b) 70%, #fff); stroke-width: 1.2; opacity: .55; }
+  .sello .marca { fill: color-mix(in srgb, var(--sello, #8e2b2b) 72%, #000); }
+  .sello .marca-luz { fill: color-mix(in srgb, var(--sello, #8e2b2b) 65%, #fff); opacity: .6; }
+  /* al romperse: dos mitades con borde de grieta */
+  .sello.izq { clip-path: polygon(0 0, 53% 0, 47% 18%, 55% 34%, 46% 52%, 54% 68%, 47% 84%, 52% 100%, 0 100%); }
+  .sello.der { clip-path: polygon(53% 0, 100% 0, 100% 100%, 52% 100%, 47% 84%, 54% 68%, 46% 52%, 55% 34%, 47% 18%); }
   #pista {
     position: absolute; left: 0; right: 0; text-align: center;
     top: calc(50% + var(--s) * .38);
-    color: var(--pista); font-size: 26px; letter-spacing: .02em;
+    color: var(--tinta-fondo); opacity: .8; font: 400 clamp(17px, 1.7vw, 22px)/1 'Outfit', sans-serif; letter-spacing: -.01em;
     animation: late 2.6s ease-in-out infinite; pointer-events: none;
   }
   @keyframes late { 0%,100% { opacity: .9; } 50% { opacity: .4; } }
   @media (prefers-reduced-motion: reduce) { #pista { animation: none; } }
   .quieto #pista { animation: none; }
 
+  /* ---------- La carta doblada, dentro del sobre ---------- */
+  .carta-doblada { z-index: 32; inset: 7% 9% 12%; pointer-events: none; }
+  .papel {
+    position: absolute; inset: 0; overflow: hidden; border-radius: 2px;
+    padding: calc(var(--s) * .035) calc(var(--s) * .045);
+    background:
+      linear-gradient(to bottom, transparent calc(50% - 1px), rgba(120,105,85,.22) 50%, rgba(255,255,255,.5) calc(50% + 1px), transparent calc(50% + 3px)),
+      linear-gradient(to bottom, rgba(0,0,0,.03), transparent 50%, rgba(0,0,0,.05) 50.2%, transparent),
+      var(--ruido), #f6f0e4;
+    box-shadow: 0 1px 3px rgba(0,0,0,.18);
+    transform-origin: 50% 100%;
+    transform: perspective(800px) translateY(var(--ly, 0px)) rotate(var(--lr, 0deg)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .6s cubic-bezier(.25, 1.5, .4, 1), box-shadow .4s ease;
+  }
+  .papel .leer { display: block; text-align: right; font: italic 400 calc(var(--s) * .042)/1 'Instrument Serif', serif; color: var(--tinta-fondo); letter-spacing: -.01em; }
+  .papel .asoma { font-size: calc(var(--s) * .056); line-height: 1.15; color: #2c2520; margin-top: .15em; }
+  .papel .asoma p { margin: 0 0 .3em; }
+  body[data-stage="fotos"] #sobre { cursor: pointer; }
+  @media (hover: hover) {
+    body[data-stage="fotos"] #sobre:hover .papel { --ly: -14px; --lr: -1.4deg; box-shadow: 0 16px 24px rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.14); }
+  }
+  @media (hover: none) {                 /* en celular: un empujoncito de vez en cuando para invitar a tocar */
+    body[data-stage="fotos"] .papel { animation: empuje 3.4s ease-in-out 1s infinite; }
+  }
+  @keyframes empuje { 0%, 70%, 100% { --ly: 0px; --lr: 0deg; } 80% { --ly: -9px; --lr: -1.2deg; } 90% { --ly: -3px; --lr: .4deg; } }
+  @property --ly { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  @property --lr { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+  .quieto .papel { animation: none !important; transition: none; }
+
+  /* ---------- Diagramación del fondo (como la referencia) ---------- */
+  #diagrama { position: absolute; inset: 0; pointer-events: none; color: var(--tinta-fondo); font-family: 'Outfit', sans-serif; }
+  #diagrama .serif { font-family: 'Instrument Serif', serif; font-weight: 400; }
+  #diagrama u { text-decoration-thickness: .06em; text-underline-offset: .12em; }
+  .cabeza { position: absolute; top: clamp(14px, 3vh, 30px); left: 0; right: 0; text-align: center; }
+  .cabeza .chico, .pie .chico { margin: 0; font-size: clamp(20px, 2.3vw, 32px); line-height: 1; letter-spacing: -.02em; }
+  .cabeza h1 { margin: .12em auto 0; max-width: 18em; padding: 0 16px; font-weight: 400; font-size: clamp(21px, 2.9vw, 42px); line-height: 1.03; letter-spacing: -.03em; }
+  .cabeza h1 .serif { font-size: 1.12em; letter-spacing: -.02em; }
+  .info { display: flex; justify-content: space-between; padding: 0 clamp(16px, 1.2vw, 20px); margin-top: .5em; font-size: clamp(14px, 1.5vw, 21px); line-height: 1.15; letter-spacing: -.01em; }
+  .info p { margin: 0; text-align: left; } .info p + p { text-align: right; }
+  .pie { position: absolute; left: clamp(16px, 1.2vw, 20px); right: clamp(16px, 1.2vw, 20px); bottom: clamp(14px, 3vh, 30px); text-align: center; }
+  .pasos { list-style: none; margin: .3em 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-items: start;
+    font-size: clamp(19px, 3vw, 44px); line-height: 1; letter-spacing: -.03em; }
+  .pasos .geo { display: block; font: inherit; font-variant-numeric: tabular-nums; }   /* coordenadas al tamaño grande */
+  .pasos .geo span { display: block; white-space: nowrap; }
+  .pasos i { display: block; font: italic 400 .95em/1.1 'Instrument Serif', serif; }
+  .pasos li:nth-child(1) { text-align: left; }
+  .pasos li:nth-child(2) { padding-top: .6em; }
+  .pasos li:nth-child(3) { text-align: right; }
+  @media (max-height: 600px) { .cabeza h1, .pie { display: none; } }
+  @media (max-width: 640px) { .pie .chico { margin-bottom: .9em; } }
+
   /* ---------- Mesa y polaroids ---------- */
   #mesa { position: absolute; inset: 0; pointer-events: none; }
   .polaroid {
-    position: absolute; z-index: 2; pointer-events: auto;
-    width: calc(var(--s) * .44); padding: calc(var(--s) * .03) calc(var(--s) * .03) 0;
-    font-size: calc(var(--s) * .045);
+    position: absolute; z-index: 31; pointer-events: auto;
+    width: calc(var(--s) * .44); padding: calc(var(--s) * .03) calc(var(--s) * .03) calc(var(--s) * .1);
     background: #fbf8f1; border-radius: 2px;
     box-shadow: 0 10px 24px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.2);
   }
   .polaroid .foto { aspect-ratio: 1; overflow: hidden; background: var(--tono, #d9cfc0); }
   .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .polaroid .foto.sin-foto { background: linear-gradient(160deg, var(--tono, #e5dccd), #efe8db); }
-  .polaroid .fecha { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.5em; line-height: 1.1; margin-top: .25em; color: #5a4b40; }
-  #velo { position: absolute; inset: 0; z-index: 50; background: rgba(70,56,44,.38); opacity: 0; visibility: hidden; }
-  #seguir {
-    position: absolute; z-index: 40; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
-    transform: translateX(-50%); opacity: 0; visibility: hidden;
-    font: inherit; font-size: 28px; color: var(--papel); background: rgba(29,24,22,.72);
-    border: 1px solid rgba(244,238,226,.35); border-radius: 999px; padding: .15em 1.1em .3em; cursor: pointer; white-space: nowrap;
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  }
-  #seguir:hover { background: rgba(48,40,36,.85); }
+  #velo { position: absolute; inset: 0; z-index: 50; background: rgba(40,50,44,.38); opacity: 0; visibility: hidden; }
   /* ---------- Carta ---------- */
   #hoja {
     --lh: 36px;
@@ -138,40 +182,106 @@
   }
   #hoja::-webkit-scrollbar { display: none; }
   #hoja p { margin: 0 0 var(--lh); }
+  #hoja h2 { font-family: 'Mrs Saint Delafield', cursive; font-weight: 400; font-size: 1.5em; line-height: var(--lh); margin: 0 0 calc(var(--lh) * .5); text-align: center; }
+  #hoja .despedida { margin: 0; }
+  #hoja .pasar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: var(--lh); font-size: .8em; color: #6a5c50; }
+  #hoja .pasar span { flex: 1; text-align: center; }
+  #hoja .pasar button { font: inherit; color: #2c2520; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+  #hoja .pasar button:focus-visible { outline: 2px solid rgba(74,61,52,.45); outline-offset: 3px; }
   #hoja .firma { font-family: 'Mrs Saint Delafield', cursive; font-size: 1.5em; text-align: right; margin-top: .2em; }
   #cerrar {
     position: absolute; z-index: 80; width: 40px; height: 40px; border-radius: 50%;
     left: calc(50% + min(88vw, 560px) / 2 - 50px); top: calc(50% - min(80vh, 720px) / 2 + 10px);
     display: grid; place-items: center; padding: 0; cursor: pointer;
-    color: #4a3d34; background: rgba(246,240,228,.9); border: 1px solid rgba(74,61,52,.25);
+    color: #2c2520; background: var(--ruido), #f6f0e4; background-size: 220px, auto;
+    border: 1.5px solid rgba(44,37,32,.6);
+    border-radius: 52% 46% 55% 44% / 47% 55% 43% 53%;     /* círculo chueco, como dibujado a mano */
+    box-shadow: 1px 2px 0 rgba(44,37,32,.18); rotate: -4deg;
+    transition: rotate .4s cubic-bezier(.25,1.5,.4,1);
     opacity: 0; visibility: hidden;
   }
-  #cerrar svg { width: 18px; height: 18px; }
+  #sonido {                        /* etiqueta de papel, escrita a mano */
+    position: absolute; z-index: 90; top: max(14px, env(safe-area-inset-top)); right: 14px;
+    font: 400 25px/1 'Reenie Beanie', cursive; color: #2c2520;
+    background: var(--ruido), #f6f0e4; background-size: 220px, auto;
+    border: 1.5px solid rgba(44,37,32,.6);
+    border-radius: 255px 18px 225px 16px / 16px 225px 18px 255px;   /* borde chueco, como dibujado */
+    padding: 3px 14px 6px 36px; cursor: pointer; opacity: 0; visibility: hidden;
+    rotate: -3deg; box-shadow: 1px 2px 0 rgba(44,37,32,.18);
+    transition: rotate .4s cubic-bezier(.25,1.5,.4,1), translate .4s cubic-bezier(.25,1.5,.4,1);
+  }
+  #sonido:hover { rotate: 1.5deg; translate: 0 -1px; }
+  #sonido::before {                 /* parlante dibujado a mano */
+    content: ""; position: absolute; left: 10px; top: 50%; width: 21px; height: 21px; margin-top: -11px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c2520' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3.2 9.6c1.4-.3 2.6-.1 3.9.1l3.6-3.4c.4-.3.8 0 .8.5l-.2 10.6c0 .6-.5.8-.9.4l-3.4-3c-1.3.2-2.6.3-3.9 0-.4-1.7-.3-3.5.1-5.2z'/><path d='M15 9.2c.9.9 1.2 2.6.3 4.1'/><path d='M17.6 6.6c2 1.9 2.4 6.4.1 9.3'/></svg>") center / contain no-repeat;
+  }
+  #sonido[aria-pressed="false"] { opacity: .75; }
+  #sonido[aria-pressed="false"]::after {   /* tachón a lápiz cuando está apagado */
+    content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 12px; margin-top: -5px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none' fill='none' stroke='%232c2520' stroke-width='2.2' stroke-linecap='round'><path d='M2 12c14-3 27 1 41-2s30-4 55 1'/><path d='M6 15c20-4 40-1 60-4s22 0 31-1'/></svg>") center / 100% 100% no-repeat;
+  }
+  #sonido:focus-visible { outline: 2px solid rgba(74,61,52,.45); outline-offset: 3px; }
+  #cerrar svg { width: 20px; height: 20px; }
   #hoja:focus { outline: none; }
-  #seguir:focus, #cerrar:focus { outline: none; }
-  #seguir:focus-visible, #cerrar:focus-visible { outline: 2px solid rgba(74,61,52,.45); outline-offset: 3px; }
-  #cerrar:hover { background: #fff; }
+  #sobre:focus, #cerrar:focus { outline: none; }
+  #sobre:focus-visible .papel, #cerrar:focus-visible { outline: 2px solid rgba(74,61,52,.45); outline-offset: 3px; }
+  #cerrar:hover { rotate: 8deg; }
   @media (min-width: 700px) { #hoja { --lh: 40px; font-size: 32px; padding: 44px 52px 52px; } }
-  .polaroid .frase { font-size: 1.5em; line-height: 1; padding-bottom: .6em; min-height: 2.2em; }
 </style>
 </head>
 <body>
 <div id="escena">
+  <!-- DIAGRAMA — textos del fondo (cámbialos aquí) -->
+  <div id="diagrama">
+    <header class="cabeza">
+      <h1><span class="serif">Desde el <i>Caribe</i>:</span><br>recuerdos con <u>calor de atardecer</u>, tambores danzando en <u>las copas de los árboles</u> y una <i class="serif" style="white-space:nowrap">arepa e' huevo</i> en la mano.</h1>
+    </header>
+    <footer class="pie" aria-hidden="true">
+      <p class="chico serif">Sin afán, como en la costa</p>
+      <ol class="pasos"><li><i>(Bogotá)</i><small class="geo"><span>4°42′40″ N</span> <span>74°04′20″ O</span></small></li><li><i>(Cartagena)</i><small class="geo"><span>10°23′28″ N</span> <span>75°28′46″ O</span></small></li><li><i>(Isla del Rosario)</i><small class="geo"><span>10°10′12″ N</span> <span>75°45′00″ O</span></small></li></ol>
+    </footer>
+  </div>
   <div id="mesa"></div>
   <div id="sobre" role="button" aria-label="Abrir el sobre" tabindex="0">
     <div class="pieza sobre-espalda"></div>
+    <div class="pieza carta-doblada" id="doblada"><div class="papel">
+      <span class="leer"><u>Leer la carta</u></span>
+      <div class="asoma" id="asoma"></div>
+    </div></div>
     <div class="pieza sobre-bolsillo"></div>
     <div class="pieza" id="solapa"></div>
-    <div id="sello" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z"/></svg>
+    <div id="sello" class="sello" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <filter id="cera-borde" x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="t"/>
+            <feDisplacementMap in="SourceGraphic" in2="t" scale="5"/>
+          </filter>
+          <filter id="cera-grano">
+            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/>
+            <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/>
+            <feComposite in2="SourceGraphic" operator="in"/>
+          </filter>
+        </defs>
+        <g filter="url(#cera-borde)">
+          <path class="cera" d="M92.2 50.0C92.4 51.2 92.5 52.5 92.4 53.7C92.4 54.9 92.1 56.2 91.8 57.4C91.6 58.6 91.2 59.8 91.0 61.0C90.9 62.2 90.8 63.5 90.7 64.8C90.7 66.1 90.8 67.6 90.7 69.0C90.5 70.3 90.3 71.8 89.8 73.0C89.3 74.2 88.4 75.3 87.5 76.2C86.5 77.2 85.2 77.9 84.0 78.5C82.8 79.2 81.4 79.6 80.1 80.1C78.8 80.5 77.4 80.9 76.2 81.2C74.9 81.6 73.7 81.9 72.6 82.2C71.4 82.6 70.3 82.9 69.2 83.3C68.2 83.7 67.2 84.2 66.1 84.6C65.1 85.0 64.1 85.5 63.0 85.8C62.0 86.1 60.9 86.4 59.8 86.6C58.7 86.9 57.6 87.0 56.6 87.2C55.5 87.4 54.4 87.5 53.3 87.8C52.2 88.0 51.1 88.3 50.0 88.7C48.9 89.0 47.7 89.4 46.5 89.7C45.3 90.0 44.1 90.3 42.9 90.3C41.7 90.4 40.4 90.3 39.3 89.9C38.2 89.6 37.1 89.0 36.0 88.4C35.0 87.8 34.1 86.9 33.1 86.2C32.1 85.6 31.3 84.8 30.2 84.3C29.1 83.8 28.0 83.5 26.7 83.3C25.4 83.1 23.8 83.2 22.3 83.0C20.8 82.9 19.0 82.9 17.7 82.3C16.4 81.8 15.2 80.9 14.5 79.8C13.8 78.7 13.5 77.1 13.3 75.7C13.0 74.3 13.1 72.7 13.0 71.4C12.9 70.0 12.7 68.7 12.5 67.5C12.3 66.2 12.0 65.1 11.8 63.9C11.5 62.7 11.3 61.6 11.1 60.4C11.0 59.2 11.0 58.0 11.0 56.9C11.1 55.7 11.3 54.5 11.5 53.4C11.7 52.2 12.0 51.1 12.2 50.0C12.4 48.9 12.5 47.8 12.6 46.7C12.6 45.6 12.5 44.5 12.4 43.4C12.4 42.2 12.1 41.0 12.1 39.9C12.1 38.7 12.1 37.4 12.3 36.3C12.6 35.1 13.0 34.0 13.6 33.0C14.2 32.0 15.0 31.1 15.8 30.3C16.6 29.4 17.6 28.7 18.4 27.9C19.2 27.1 20.0 26.3 20.7 25.4C21.3 24.5 21.8 23.5 22.3 22.3C22.8 21.1 23.0 19.8 23.4 18.3C23.8 16.9 24.1 15.3 24.6 13.8C25.2 12.3 25.7 10.7 26.6 9.4C27.4 8.2 28.4 7.0 29.6 6.3C30.8 5.5 32.2 5.1 33.6 4.9C35.0 4.7 36.5 4.9 37.9 5.0C39.4 5.2 40.8 5.5 42.2 5.8C43.6 6.1 44.9 6.5 46.2 6.9C47.5 7.3 48.8 7.7 50.0 8.2C51.2 8.7 52.4 9.4 53.5 9.9C54.6 10.5 55.7 11.1 56.8 11.5C57.9 12.0 58.9 12.4 60.0 12.6C61.1 12.9 62.2 13.0 63.4 13.2C64.5 13.4 65.8 13.4 66.9 13.7C68.1 14.0 69.3 14.3 70.3 14.8C71.3 15.4 72.3 16.1 73.1 17.0C73.9 17.8 74.6 18.9 75.2 19.9C75.9 21.0 76.3 22.1 76.9 23.1C77.5 24.1 78.0 25.1 78.7 25.9C79.3 26.8 80.0 27.6 80.8 28.5C81.5 29.3 82.3 30.1 83.1 30.9C83.8 31.8 84.6 32.6 85.2 33.6C85.9 34.5 86.5 35.5 87.0 36.5C87.5 37.6 88.0 38.6 88.4 39.7C88.9 40.8 89.4 41.9 89.8 43.0C90.3 44.1 90.8 45.2 91.2 46.4C91.6 47.6 92.0 48.8 92.2 50.0Z"/>
+          <circle class="hundido" cx="50" cy="49" r="27"/>
+          <circle class="luz" cx="50" cy="50" r="28.4"/>
+          <circle class="aro" cx="50" cy="48.6" r="27.6"/>
+        </g>
+        <g transform="translate(26.5 24.8) scale(1.95)">
+          <g class="marca-luz" transform="translate(.35 .6)"><path d="M7.6000000000000005 4.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z"/><path d="M9.6 2.6Q12.6 2.4 12.8 5.2Q13 7.4 14.4 8.6Q13.4 9.2 14.8 11.2Q12.6 10.8 12 8.8Q11.6 7.4 10.6 6.2Z"/><path d="M8.8 5.8L9.8 6.2Q11.6 7 11.8 9.4Q12 11.4 12.8 13Q14 15.2 13.6 17.4Q13.4 18.8 12.6 19.8L11 19.4Q11.6 17.6 10.4 15.8Q8.6 13.6 8.2 11.2Q7.8 8.4 8.8 5.8Z"/><path d="M8.6 8.2Q6.6 8.2 4.6 9.6Q4.2 10 4.8 10.1Q6.8 9.6 8.4 9.8Z"/><path d="M11 19.4L12.6 19.8Q14.6 21 16.4 19.8Q17.4 19 17.8 17.8Q18.2 16.4 19.8 15.6Q19.2 17 20.4 18.4Q19 18.2 18.6 19Q17.6 21.6 14.8 22Q12.2 22.2 11 19.4Z"/></g>
+          <g class="marca"><path d="M7.6000000000000005 4.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z"/><path d="M9.6 2.6Q12.6 2.4 12.8 5.2Q13 7.4 14.4 8.6Q13.4 9.2 14.8 11.2Q12.6 10.8 12 8.8Q11.6 7.4 10.6 6.2Z"/><path d="M8.8 5.8L9.8 6.2Q11.6 7 11.8 9.4Q12 11.4 12.8 13Q14 15.2 13.6 17.4Q13.4 18.8 12.6 19.8L11 19.4Q11.6 17.6 10.4 15.8Q8.6 13.6 8.2 11.2Q7.8 8.4 8.8 5.8Z"/><path d="M8.6 8.2Q6.6 8.2 4.6 9.6Q4.2 10 4.8 10.1Q6.8 9.6 8.4 9.8Z"/><path d="M11 19.4L12.6 19.8Q14.6 21 16.4 19.8Q17.4 19 17.8 17.8Q18.2 16.4 19.8 15.6Q19.2 17 20.4 18.4Q19 18.2 18.6 19Q17.6 21.6 14.8 22Q12.2 22.2 11 19.4Z"/></g>
+        </g>
+        <path d="M92.2 50.0C92.4 51.2 92.5 52.5 92.4 53.7C92.4 54.9 92.1 56.2 91.8 57.4C91.6 58.6 91.2 59.8 91.0 61.0C90.9 62.2 90.8 63.5 90.7 64.8C90.7 66.1 90.8 67.6 90.7 69.0C90.5 70.3 90.3 71.8 89.8 73.0C89.3 74.2 88.4 75.3 87.5 76.2C86.5 77.2 85.2 77.9 84.0 78.5C82.8 79.2 81.4 79.6 80.1 80.1C78.8 80.5 77.4 80.9 76.2 81.2C74.9 81.6 73.7 81.9 72.6 82.2C71.4 82.6 70.3 82.9 69.2 83.3C68.2 83.7 67.2 84.2 66.1 84.6C65.1 85.0 64.1 85.5 63.0 85.8C62.0 86.1 60.9 86.4 59.8 86.6C58.7 86.9 57.6 87.0 56.6 87.2C55.5 87.4 54.4 87.5 53.3 87.8C52.2 88.0 51.1 88.3 50.0 88.7C48.9 89.0 47.7 89.4 46.5 89.7C45.3 90.0 44.1 90.3 42.9 90.3C41.7 90.4 40.4 90.3 39.3 89.9C38.2 89.6 37.1 89.0 36.0 88.4C35.0 87.8 34.1 86.9 33.1 86.2C32.1 85.6 31.3 84.8 30.2 84.3C29.1 83.8 28.0 83.5 26.7 83.3C25.4 83.1 23.8 83.2 22.3 83.0C20.8 82.9 19.0 82.9 17.7 82.3C16.4 81.8 15.2 80.9 14.5 79.8C13.8 78.7 13.5 77.1 13.3 75.7C13.0 74.3 13.1 72.7 13.0 71.4C12.9 70.0 12.7 68.7 12.5 67.5C12.3 66.2 12.0 65.1 11.8 63.9C11.5 62.7 11.3 61.6 11.1 60.4C11.0 59.2 11.0 58.0 11.0 56.9C11.1 55.7 11.3 54.5 11.5 53.4C11.7 52.2 12.0 51.1 12.2 50.0C12.4 48.9 12.5 47.8 12.6 46.7C12.6 45.6 12.5 44.5 12.4 43.4C12.4 42.2 12.1 41.0 12.1 39.9C12.1 38.7 12.1 37.4 12.3 36.3C12.6 35.1 13.0 34.0 13.6 33.0C14.2 32.0 15.0 31.1 15.8 30.3C16.6 29.4 17.6 28.7 18.4 27.9C19.2 27.1 20.0 26.3 20.7 25.4C21.3 24.5 21.8 23.5 22.3 22.3C22.8 21.1 23.0 19.8 23.4 18.3C23.8 16.9 24.1 15.3 24.6 13.8C25.2 12.3 25.7 10.7 26.6 9.4C27.4 8.2 28.4 7.0 29.6 6.3C30.8 5.5 32.2 5.1 33.6 4.9C35.0 4.7 36.5 4.9 37.9 5.0C39.4 5.2 40.8 5.5 42.2 5.8C43.6 6.1 44.9 6.5 46.2 6.9C47.5 7.3 48.8 7.7 50.0 8.2C51.2 8.7 52.4 9.4 53.5 9.9C54.6 10.5 55.7 11.1 56.8 11.5C57.9 12.0 58.9 12.4 60.0 12.6C61.1 12.9 62.2 13.0 63.4 13.2C64.5 13.4 65.8 13.4 66.9 13.7C68.1 14.0 69.3 14.3 70.3 14.8C71.3 15.4 72.3 16.1 73.1 17.0C73.9 17.8 74.6 18.9 75.2 19.9C75.9 21.0 76.3 22.1 76.9 23.1C77.5 24.1 78.0 25.1 78.7 25.9C79.3 26.8 80.0 27.6 80.8 28.5C81.5 29.3 82.3 30.1 83.1 30.9C83.8 31.8 84.6 32.6 85.2 33.6C85.9 34.5 86.5 35.5 87.0 36.5C87.5 37.6 88.0 38.6 88.4 39.7C88.9 40.8 89.4 41.9 89.8 43.0C90.3 44.1 90.8 45.2 91.2 46.4C91.6 47.6 92.0 48.8 92.2 50.0Z" filter="url(#cera-grano)"/>
+      </svg>
     </div>
-    <div class="etiqueta" id="para"></div>
   </div>
-  <div id="pista">toca para abrir</div>
+  <div id="pista">toca el sello para <u>abrir</u></div>
   <div id="velo"></div>
   <article id="hoja" tabindex="-1" aria-label="La carta"></article>
-  <button id="cerrar" type="button" aria-label="Cerrar la carta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-  <button id="seguir" type="button">leer la carta</button>
+  <button id="sonido" type="button" aria-pressed="true">sonido</button>
+  <button id="cerrar" type="button" aria-label="Cerrar la carta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 6.4c2.3 1.9 4.4 4.2 6.6 6.3 1.9 1.8 3.8 3.6 5.9 5.1M17.9 5.5c-1.6 1.6-3.5 3.3-5.1 5.2-2.2 2.4-4.6 4.6-6.6 7.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
 </div>
 
 <script>
@@ -179,24 +289,36 @@
    CONTENIDO — cambia aquí los textos y las fotos
    ========================================================= */
 const CARTA = {
-  para: "Para ti",
   sello: "#8e2b2b",
   recuerdos: [
-    { foto: "fotos/1.jpg", fecha: "marzo 2019",     frase: "el día que todo empezó" },
-    { foto: "fotos/2.jpg", fecha: "julio 2020",     frase: "la tarde en la montaña" },
-    { foto: "fotos/3.jpg", fecha: "diciembre 2021", frase: "nuestra primera navidad" },
-    { foto: "fotos/4.jpg", fecha: "agosto 2023",    frase: "el viaje sin mapa" },
-    { foto: "fotos/5.jpg", fecha: "hoy",            frase: "y todo lo que falta" },
+    { foto: "fotos/web/IMG_1492.jpg" },
+    { foto: "fotos/web/IMG_1588.jpg" },
+    { foto: "fotos/web/IMG_1604.jpg" },
+    { foto: "fotos/web/IMG_3606.jpg" },
+    { foto: "fotos/web/IMG_3639.jpg" },
+    { foto: "fotos/web/abuelo.jpg", encuadre: "50% 0%" },   // encuadre: qué parte de la foto se ve (arriba = 0%)
   ],
+  // Una línea con --- separa las hojas de la carta.
   carta:
-`Querida mía:
+`Vagabundeando dentro de mis entrañas estoy buscando algo que estoy sintiendo, algo que está revolcándome los pensamientos, está descongelándome lo que pensé aún no podría llegar a querer. Estoy en trance, las emociones se desbocan por mi pecho, pero permanecen aún en silencio. Quizás estén esperando por mí, por una detonación de palabras que están amontonándose para decir lo siguiente: estoy reaprendiendo a sentir, estoy queriendo estar, valorar y realmente ser azul o sumergirme en calma.
 
-¿Te acuerdas de aquella tarde en la montaña? Todavía guardo la foto, y cada vez que la miro vuelvo a sentir el frío y las risas.
+Gratitud
 
-Quería escribirte a mano, como antes, para darte las gracias por cada año contigo, por enseñarme a mirar despacio y por quedarte.
+Me pienso tocando las murallas y siento un poco de nostalgia; como si en una piedra se contuviera toda una historia de sucesos en la cual yo solamente percibo. Mis recuerdos favoritos son en la mesa, rodeada de comida y la disposición de compartir “vida”. El hogar siempre se encuentra allí. Una mesa circular y equitativa en diálogo, donde puedo encontrar personas mayores o menores, sin ningún juicio, solo palabras.
 
-Aquí van algunos recuerdos. Los demás los seguimos haciendo juntos.`,
-  firma: "con todo mi cariño",
+Gratitud desde mis raíces, porque siempre es lo que busco y siempre es a donde vuelvo. Puedo ser casi de las únicas personas de mi familia que ha tenido el privilegio de escuchar buena música, con la brisa e’ mar y preguntándome como llegue aqui. Es un privilegio, porque de donde vengo yo, no hay concepto de comida, era lo que había o hay, y la aguapanela siempre ha sido una de ellas.
+
+---
+
+Mi casa y mis personas se encuentran lejos de mí; muchos de ellos más lejos de lo físico y palpable. Cada bocado es la interpretación de lo que significa hogar, de donde se plasma la historia y dónde encuentro manos cercanas en varias miradas cuando voy cruzando la calle.
+
+He pensado que las manos que tocaron aquella muralla también fueron manos familiares, para que yo hoy pudiera tocarlas de nuevo. Los tambores me devuelven a la selva y el aire húmedo. La construcción me retorna a mi raíz, mi abuelo, con manos pesadas, ropa vieja y fresca, un lápiz rojo en la oreja y una olla de tinto.
+
+¿Que sentirán otros si recorren lo que yo considero mi hogar?`,
+  despedida: "Atentamente",
+  firma: "La negra",
+  // Sonido de fondo: suena bajito, en loop, entrando y saliendo despacio.
+  sonido: { archivo: "soundtrack/Calle Parque de Bolivar.m4a", volumen: .22, fundido: 4 },
 };
 /* ========================================================= */
 
@@ -209,6 +331,8 @@ const TONOS = ["#e3d5c3", "#d6dbd3", "#e6d2cc", "#d3d8e0", "#e4dcc6", "#dcd2e0",
 
 function setStage(nombre) {
   document.body.dataset.stage = nombre;
+  const sobre = document.querySelector("#sobre");
+  if (sobre) sobre.setAttribute("aria-label", nombre === "fotos" ? "Leer la carta" : "Abrir el sobre");
   console.log("stage:" + nombre);
   if (pendiente) reacomodar();
 }
@@ -216,16 +340,14 @@ function setStage(nombre) {
 /* Si la pantalla gira o cambia de tamaño, todo vuelve a su lugar.
    En medio de una animación se espera a que termine la etapa. */
 let pendiente = false;
-const ESTABLES = ["cerrado", "abierto", "fotos", "carta-lista"];
+const ESTABLES = ["cerrado", "abierto", "fotos", "guardadas", "carta-lista"];
 function reacomodar() {
   const etapa = document.body.dataset.stage;
   if (!ESTABLES.includes(etapa)) { pendiente = true; return; }
   pendiente = false;
-  if (etapa === "cerrado" || etapa === "abierto") {
-    if (etapa === "abierto") gsap.set("#sobre", { marginTop: cuantoBajar() });
-    guardarEnSobre();
-    return;
-  }
+  if (etapa !== "cerrado") gsap.set("#sobre", { marginTop: cuantoBajar() });
+  if (etapa === "fotos" || etapa === "guardadas") gsap.set("#doblada", { y: asomaCarta() });
+  if (etapa === "cerrado" || etapa === "abierto" || etapa === "guardadas") { guardarEnSobre(); return; }
   const fotos = [...document.querySelectorAll(".polaroid")];
   fotos.forEach((el, i) => {
     const p = posicionFoto(i, fotos.length, innerWidth, innerHeight, { w: el.offsetWidth, h: el.offsetHeight });
@@ -236,19 +358,26 @@ function reacomodar() {
 }
 let esperaGiro;
 addEventListener("resize", () => { clearTimeout(esperaGiro); esperaGiro = setTimeout(reacomodar, 120); });
-const cuantoBajar = () => Math.min(window.innerHeight * .2, 190);
+/* Medidas del sobre y de la carta que asoma. */
+const altoSobre = () => $("#sobre").offsetWidth * .66;
+const asomaCarta = () => -altoSobre() * .37;            // la carta sube y deja ver su parte de arriba
+const espacioAbajo = () => altoSobre() * .8 + 12;       // lo que ocupan el sobre (medio oculto) y la carta asomada
+
+/* Al abrirse, el sobre baja hasta que la mitad queda oculta bajo el borde de la pantalla. */
+const cuantoBajar = () => {
+  const s = $("#sobre").offsetWidth, alto = s * .66, arriba = innerHeight / 2 - s * .36;
+  return Math.max(0, innerHeight + alto * .5 - arriba - alto);
+};
 
 function crearPolaroid(rec, i) {
   const el = document.createElement("figure");
   el.className = "polaroid";
   el.style.margin = 0;
   el.style.setProperty("--tono", TONOS[i % TONOS.length]);
-  el.innerHTML = `<div class="foto"><img alt=""></div>
-    <figcaption><div class="fecha"></div><div class="frase"></div></figcaption>`;
-  el.querySelector(".fecha").textContent = rec.fecha;
-  el.querySelector(".frase").textContent = rec.frase;
+  el.innerHTML = `<div class="foto"><img alt=""></div>`;
   const img = el.querySelector("img");
   img.onerror = () => { img.remove(); el.querySelector(".foto").classList.add("sin-foto"); };
+  if (rec.encuadre) img.style.objectPosition = rec.encuadre;
   img.src = rec.foto;
   return el;
 }
@@ -261,26 +390,111 @@ function recuerdos() {
 }
 
 /* Las polaroids empiezan guardadas dentro del sobre (se ven a través del papel). */
-function guardarEnSobre() {
+function posicionDentro(el, i, total) {
   const sobre = $("#sobre").getBoundingClientRect();
+  return {
+    x: sobre.left + sobre.width / 2 - el.offsetWidth / 2 + (i - (total - 1) / 2) * sobre.width * .08,
+    y: sobre.top + sobre.height * .13 + (i % 2) * 4,
+    rot: (i - (total - 1) / 2) * 2.5, escala: .68,
+  };
+}
+function guardarEnSobre() {
   document.querySelectorAll(".polaroid").forEach((el, i, todas) => {
-    const w = el.offsetWidth;
-    const x = sobre.left + sobre.width / 2 - w / 2 + (i - (todas.length - 1) / 2) * sobre.width * .08;
-    const y = sobre.top + sobre.height * .13 + (i % 2) * 4;
-    gsap.set(el, { x, y, scale: .68, transformOrigin: "50% 0%", rotation: (i - (todas.length - 1) / 2) * 2.5, left: 0, top: 0 });
+    const d = posicionDentro(el, i, todas.length);
+    gsap.set(el, { x: d.x, y: d.y, scale: d.escala, transformOrigin: "50% 0%", rotation: d.rot, left: 0, top: 0, zIndex: 31 });
   });
 }
 
+/* Fondo: cuadrícula de marcas de corte en las esquinas y cuadritos, como un pliego de imprenta. */
+function dibujarFondo() {
+  const W = innerWidth, H = innerHeight, m = Math.min(16, W * .02);
+  const cols = W < 640 ? 2 : 3, cw = (W - m * 2) / cols;
+  const filas = Math.max(2, Math.round((H - m * 2) / Math.max(cw * .75, 200))), fh = (H - m * 2) / filas;
+  const L = Math.max(14, Math.min(46, cw * .09)), g = Math.min(8, L * .2), q = 6;
+  let d = "", cuadros = "";
+  for (let c = 0; c <= cols; c++) for (let f = 0; f <= filas; f++) {
+    const x = m + c * cw, y = m + f * fh;
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      const cx = sx > 0 ? c : c - 1, cy = sy > 0 ? f : f - 1;
+      if (cx < 0 || cx >= cols || cy < 0 || cy >= filas) continue;   // solo esquinas que dan a una celda
+      d += `M${x + sx * g} ${y + sy * (g + L)}V${y + sy * g}H${x + sx * (g + L)}`;
+    }
+  }
+  for (let c = 0; c < cols; c++) for (let f = 0; f < filas; f++) {
+    const x = m + (c + .5) * cw - q / 2, y = m + f * fh;
+    cuadros += `<rect x="${x}" y="${y + g * 1.6}" width="${q}" height="${q}"/><rect x="${x}" y="${y + fh / 2 - q / 2}" width="${q}" height="${q}"/>`;
+  }
+  let svg = $("#marcas");
+  if (!svg) {
+    svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.id = "marcas"; svg.setAttribute("aria-hidden", "true");
+    $("#escena").prepend(svg);
+  }
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `<path d="${d}"/>${cuadros}`;
+}
+addEventListener("resize", dibujarFondo);
+
 function montar() {
+  dibujarFondo();
   document.documentElement.style.setProperty("--sello", CARTA.sello);
-  $("#para").textContent = CARTA.para;
   const mesa = $("#mesa");
-  recuerdos().forEach((r, i) => mesa.appendChild(crearPolaroid(r, i)));
+  const lista = recuerdos();
+  lista.forEach((r, i) => mesa.appendChild(crearPolaroid(r, i)));
+  CARTA.carta.split(/\n\s*\n/).slice(0, 1).forEach((t) => { const p = document.createElement("p"); p.textContent = t.trim(); $("#asoma").append(p); });
   guardarEnSobre();
   setStage("cerrado");
 }
 
 /* ---------- Etapa 2: abrir el sobre ---------- */
+/* Sonido del sello al romperse: un crujido seco de cera, hecho con el navegador (sin archivos). */
+let audio;
+function sonarSello() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const t0 = audio.currentTime, sr = audio.sampleRate;
+    const ruido = (seg) => {                                   // ruido blanco corto
+      const b = audio.createBuffer(1, Math.ceil(sr * seg), sr), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return b;
+    };
+    const golpe = (t, dur, frec, q, vol) => {                  // un chasquido filtrado que se apaga rápido
+      const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+      src.buffer = ruido(dur); f.type = "bandpass"; f.frequency.value = frec; f.Q.value = q;
+      g.gain.setValueAtTime(vol, t0 + t); g.gain.exponentialRampToValueAtTime(.001, t0 + t + dur);
+      src.connect(f).connect(g).connect(audio.destination); src.start(t0 + t);
+    };
+    // crujidos pequeños mientras tiembla, luego el quiebre seco y un roce grave
+    [0, .05, .09, .14].forEach((t, i) => golpe(t, .03, 2600 + i * 500, 4, .18));
+    golpe(.2, .09, 1500, 1.2, .9);
+    golpe(.21, .16, 420, .8, .45);
+    golpe(.26, .05, 3200, 3, .25);
+  } catch (e) { /* sin sonido si el navegador no lo permite */ }
+}
+
+function romperSello() {
+  sonarSello();
+  const sello = $("#sello");
+  const [izq, der] = ["izq", "der"].map((lado) => {
+    const m = sello.cloneNode(true);
+    m.removeAttribute("id"); m.classList.add(lado);
+    m.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));   // usan los filtros del sello original
+    sello.after(m);
+    return m;
+  });
+  const tl = gsap.timeline();
+  tl.set(sello, { visibility: "hidden" })
+    .to([izq, der], { x: (i) => (i ? 1 : -1), duration: .05, repeat: 3, yoyo: true })              // tiembla
+    .to(izq, { x: -7, rotation: -14, duration: .2, ease: "power2.out" })                            // se abre la grieta
+    .to(der, { x: 7, rotation: 12, duration: .2, ease: "power2.out" }, "<")
+    .to(izq, { x: -60, y: innerHeight, rotation: -120, duration: 1, ease: "power2.in" }, "+=.08")  // caen
+    .to(der, { x: 50, y: innerHeight, rotation: 150, duration: 1.1, ease: "power2.in" }, "<.05")
+    .to([izq, der], { autoAlpha: 0, duration: .3 }, "-=.3")
+    .add(() => { izq.remove(); der.remove(); });
+  return tl;
+}
+
 const sigue = (etapa) => params.get("hasta") !== etapa;
 
 function abrirSobre() {
@@ -296,10 +510,8 @@ function abrirSobre() {
       .set(".polaroid", { y: `+=${bajar}` });
   } else
   tl.to("#pista", { autoAlpha: 0, duration: .4 })
-    // el sello se despega: se levanta, gira y cae fuera
-    .to("#sello", { y: -14, scale: 1.12, rotation: -18, duration: .35, ease: "power2.out" }, "<")
-    .to("#sello", { y: window.innerHeight, rotation: 140, duration: 1, ease: "power2.in" })
-    .to("#sello", { autoAlpha: 0, duration: .3 }, "-=.3")
+    // el sello se rompe en dos y las mitades caen
+    .add(romperSello(), "<")
     // la solapa se abre hacia atrás
     .to("#solapa", { rotationX: 180, transformPerspective: 900, duration: 1.1, ease: "power2.inOut" }, "-=.9")
     .set("#solapa", { zIndex: 0 }, "-=.55")
@@ -318,19 +530,32 @@ function azar(i, k) { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; re
 /* Posición fija (sin azar real) de la foto i: reparte en una cuadrícula
    suelta que llena la pantalla, con un poco de desorden y giro. */
 function posicionFoto(i, total, ancho, alto, tarjeta) {
-  const margen = 14, abajo = 84;                  // abajo: espacio para el botón
+  const margen = 14, abajo = espacioAbajo();      // abajo: el sobre y la carta asomada
   const aw = ancho - margen * 2, ah = alto - margen - abajo;
   const r = tarjeta.h / tarjeta.w;
   const cols = Math.max(1, Math.min(total, Math.round(Math.sqrt(total * aw * r / ah))));
   const filas = Math.ceil(total / cols);
   const cw = aw / cols, ch = ah / filas;
   const fila = Math.floor(i / cols), enFila = Math.min(cols, total - fila * cols), col = i % cols;
-  const escala = Math.min(1.25, (cw * .86) / tarjeta.w, (ch * .86) / tarjeta.h);
-  const rot = (azar(i, 1) - .5) * 14;               // entre -7° y 7°
-  const libreX = Math.max(0, cw - tarjeta.w * escala * 1.08) / 2, libreY = Math.max(0, ch - tarjeta.h * escala * 1.08) / 2;
-  const cx = margen + (aw - enFila * cw) / 2 + col * cw + cw / 2 + (azar(i, 2) - .5) * 2 * libreX;
-  const cy = margen + fila * ch + ch / 2 + (azar(i, 3) - .5) * 2 * libreY;
-  return { x: cx - tarjeta.w / 2, y: cy - (tarjeta.h * escala) / 2, rot, escala };
+  // Más grandes que su espacio, para que se monten unas sobre otras como fotos regadas en una mesa.
+  const escala = Math.min(1.3, (cw * 1.12) / tarjeta.w, (ch * 1.12) / tarjeta.h);
+  const rot = (azar(i, 1) - .5) * 24;               // entre -12° y 12°
+  const corrida = (fila % 2 ? 1 : -1) * cw * .14;   // filas corridas: se rompe la cuadrícula
+  // En pantallas angostas (2 columnas) las columnas van a destiempo y se cruzan hacia el centro.
+  const angosta = cols <= 2 && total > 2;
+  const escalon = angosta ? (col % 2 ? .5 : -.12) * ch : 0;
+  const hacia = angosta ? (col % 2 ? -1 : 1) * cw * .12 : corrida;
+  const cx = margen + (aw - enFila * cw) / 2 + col * cw + cw / 2 + hacia + (azar(i, 2) - .5) * cw * .3;
+  const cy = margen + fila * ch + ch / 2 + escalon + (azar(i, 3) - .5) * ch * .3;
+  // La foto gira desde el centro de su borde de arriba: se calcula cuánto ocupa ya girada
+  // y se acomoda para que nunca se salga de la pantalla.
+  const W = tarjeta.w * escala, H = tarjeta.h * escala, a = rot * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+  const xs = [], ys = [];
+  for (const [dx, dy] of [[-W / 2, 0], [W / 2, 0], [-W / 2, H], [W / 2, H]]) { xs.push(dx * co - dy * si); ys.push(dx * si + dy * co); }
+  const entre = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
+  const ox = entre(cx, margen - Math.min(...xs), ancho - margen - Math.max(...xs));
+  const oy = entre(cy - H / 2, margen - Math.min(...ys), alto - abajo - Math.max(...ys));
+  return { x: ox - tarjeta.w / 2, y: oy, rot, escala };
 }
 
 function soltarFotos() {
@@ -343,27 +568,29 @@ function soltarFotos() {
     const p = posicionFoto(i, fotos.length, innerWidth, innerHeight, t);
     el._casa = p;
     if (QUIETO) {
-      tl.to(el, { autoAlpha: 0, duration: .15 }, i * .15)
+      tl.to(el, { autoAlpha: 0, duration: .15 }, 0)
         .set(el, { zIndex: 10 + i, x: p.x, y: p.y, rotation: p.rot, scale: p.escala })
-        .to(el, { autoAlpha: 1, duration: .3 });
+        .to(el, { autoAlpha: 1, duration: .3 }, .15);
       return;
     }
     const arriba = $("#sobre").getBoundingClientRect().top - t.h * .55;
-    tl.to(el, { y: arriba, rotation: 0, duration: .55, ease: "power2.out" }, i * .45)      // sale del sobre
-      .set(el, { zIndex: 10 + i })
-      .to(el, { x: p.x, y: p.y, rotation: p.rot, scale: p.escala, duration: .9, ease: "power3.out" }); // cae en la mesa
+    // todas salen juntas del sobre y se esparzan al mismo tiempo (un desfase mínimo para que se sienta natural)
+    tl.to(el, { y: arriba + (i % 2) * 6, rotation: (i - (fotos.length - 1) / 2) * 4, duration: .55, ease: "power2.out" }, i * .03)
+      .set(el, { zIndex: 10 + i }, .55)
+      .to(el, { x: p.x, y: p.y, rotation: p.rot, scale: p.escala, duration: 1, ease: "power3.out" }, .6 + i * .04); // se esparcen en la mesa
   });
-  tl.to("#seguir", { autoAlpha: 1, duration: .6 }, "+=.3");
+  tl.to("#doblada", { y: asomaCarta(), duration: QUIETO ? 0 : .9, ease: "power3.out" }, "+=.2");
   return tl.then(() => {
     setStage("fotos");
     if (params.get("tocar")) ampliar(fotos[parseInt(params.get("tocar"), 10)]);
+    else if (params.get("scroll")) return simularScroll(parseFloat(params.get("scroll")));
     else if (params.get("auto") && sigue("fotos") && typeof mostrarCarta === "function") return mostrarCarta();
   });
 }
 
 let ampliada = null;
 function ampliar(el) {
-  if (!el || document.body.dataset.stage !== "fotos") return;
+  if (!el || document.body.dataset.stage !== "fotos" || (regreso && regreso.progress() > 0)) return;
   if (ampliada) return devolver();
   ampliada = el;
   document.body.dataset.zoom = [...document.querySelectorAll(".polaroid")].indexOf(el);
@@ -382,6 +609,57 @@ function devolver() {
     onComplete: () => gsap.set(el, { zIndex: 10 + [...document.querySelectorAll(".polaroid")].indexOf(el) }) });
 }
 
+/* ---------- Al hacer scroll hacia abajo, las fotos tratan de volver al sobre ----------
+   El recorrido sigue al scroll. Si se suelta antes de la mitad, las fotos vuelven a la mesa;
+   si pasa de la mitad, terminan de entrar. Scroll hacia arriba las saca otra vez. */
+let regreso = null, avance = 0, esperaSoltar;
+function armarRegreso() {
+  const fotos = [...document.querySelectorAll(".polaroid")];
+  const tl = gsap.timeline({ paused: true });
+  const borde = $("#sobre").getBoundingClientRect().top;
+  fotos.forEach((el, i) => {
+    const c = el._casa = posicionFoto(i, fotos.length, innerWidth, innerHeight, { w: el.offsetWidth, h: el.offsetHeight });
+    const d = posicionDentro(el, i, fotos.length);
+    const encima = borde - el.offsetHeight * d.escala * .9;              // justo encima de la boca del sobre
+    tl.fromTo(el, { x: c.x, y: c.y, rotation: c.rot, scale: c.escala },
+                  { x: d.x, y: encima, rotation: d.rot, scale: d.escala, duration: .65, ease: "power1.inOut", immediateRender: false }, i * .02)
+      .set(el, { zIndex: 31 }, .66)
+      .to(el, { y: d.y, duration: .3, ease: "power2.in" }, .67);
+  });
+  tl.eventCallback("onUpdate", () => fotos.forEach((el, i) => { if (tl.time() < .66) el.style.zIndex = 10 + i; }));
+  return tl;
+}
+function moverRegreso(meta, rapido) {
+  const etapa = document.body.dataset.stage;
+  if (etapa !== "fotos" && etapa !== "guardadas") return;
+  if (!regreso) { devolver(); regreso = armarRegreso(); regreso.progress(etapa === "guardadas" ? 1 : 0); }
+  avance = Math.max(0, Math.min(1, meta));
+  gsap.to(regreso, { progress: avance, duration: rapido ? .6 : .35, ease: "power2.out", overwrite: true,
+    onComplete: () => {
+      if (avance === 1) setStage("guardadas");
+      else if (avance === 0) setStage("fotos");
+    } });
+  clearTimeout(esperaSoltar);
+  if (!rapido) esperaSoltar = setTimeout(() => moverRegreso(avance > .5 ? 1 : 0, true), 220);
+}
+function empujar(cuanto) {                    // cuanto > 0: hacia abajo (guardar), < 0: hacia arriba (sacar)
+  const etapa = document.body.dataset.stage;
+  if (etapa !== "fotos" && etapa !== "guardadas") return;
+  const base = regreso ? avance : (etapa === "guardadas" ? 1 : 0);
+  moverRegreso(base + cuanto / (innerHeight * .9));
+}
+addEventListener("wheel", (e) => empujar(e.deltaY), { passive: true });
+let dedoY = null;
+addEventListener("touchstart", (e) => { dedoY = e.touches[0].clientY; }, { passive: true });
+addEventListener("touchmove", (e) => { if (dedoY == null) return; empujar((dedoY - e.touches[0].clientY) * 1.4); dedoY = e.touches[0].clientY; }, { passive: true });
+addEventListener("touchend", () => { dedoY = null; }, { passive: true });
+addEventListener("resize", () => { if (regreso) { regreso.kill(); regreso = null; } });
+/* Prueba: simula ruedas de scroll y espera a que las fotos se acomoden. */
+function simularScroll(total) {
+  let n = 0;
+  const paso = setInterval(() => { empujar(total * innerHeight / 6); if (++n === 6) clearInterval(paso); }, 40);
+}
+
 /* ---------- Etapa 4: la carta (aparece completa y se puede cerrar) ---------- */
 function textoCarta() {
   return params.get("larga") ? Array(4).fill(CARTA.carta).join("\n\n") : CARTA.carta;
@@ -390,81 +668,192 @@ function textoCarta() {
 function llenarHoja() {
   const hoja = $("#hoja");
   hoja.innerHTML = "";
-  textoCarta().split(/\n\s*\n/).forEach((parrafo) => {
-    const p = document.createElement("p");
-    p.textContent = parrafo.trim();
-    hoja.append(p);
+  const paginas = textoCarta().split(/\n\s*-{3,}\s*\n/);
+  paginas.forEach((texto, k) => {
+    const pag = document.createElement("section");
+    pag.className = "pagina"; pag.hidden = k > 0;
+    texto.split(/\n\s*\n/).forEach((parrafo) => {
+      const t = parrafo.trim(); if (!t) return;
+      const corto = t.length < 30 && !/[.?!,;:]$/.test(t);          // una línea suelta, como "Gratitud", es un título
+      const el = document.createElement(corto ? "h2" : "p");
+      el.textContent = t; pag.append(el);
+    });
+    if (k === paginas.length - 1) {
+      const d = document.createElement("p"); d.className = "despedida"; d.textContent = CARTA.despedida || "";
+      const f = document.createElement("div"); f.className = "firma"; f.textContent = CARTA.firma;
+      pag.append(d, f);
+    }
+    if (paginas.length > 1) {
+      const nav = document.createElement("nav"); nav.className = "pasar";
+      nav.innerHTML = `<span>${k + 1} / ${paginas.length}</span>`;
+      if (k > 0) nav.insertAdjacentHTML("afterbegin", `<button type="button" data-ir="${k - 1}">← la hoja anterior</button>`);
+      if (k < paginas.length - 1) nav.insertAdjacentHTML("beforeend", `<button type="button" data-ir="${k + 1}">sigue en la otra hoja →</button>`);
+      pag.append(nav);
+    }
+    hoja.append(pag);
   });
-  const firma = document.createElement("div");
-  firma.className = "firma"; firma.textContent = CARTA.firma;
-  hoja.append(firma);
   hoja.scrollTop = 0;
 }
 
-/* Cuánto hay que mover la hoja para que quede "dentro" del sobre. */
-function dentroDelSobre() {
-  const sobre = $("#sobre").getBoundingClientRect();
-  const dy = sobre.top + sobre.height / 2 - innerHeight / 2;
-  return { dy, alto: sobre.height };
+/* Cambiar de hoja: la actual se corre a un lado y entra la otra. */
+function pasarHoja(destino) {
+  const hoja = $("#hoja"), pags = [...hoja.querySelectorAll(".pagina")];
+  const actual = pags.find((p) => !p.hidden), sig = pags[destino];
+  if (!sig || sig === actual) return;
+  const lado = destino > pags.indexOf(actual) ? -1 : 1;
+  gsap.timeline()
+    .to(actual, { x: lado * 40, rotation: lado * -1.5, autoAlpha: 0, duration: QUIETO ? 0 : .3, ease: "power2.in" })
+    .add(() => { actual.hidden = true; gsap.set(actual, { clearProps: "all" }); sig.hidden = false; hoja.scrollTop = 0; })
+    .fromTo(sig, { x: -lado * 40, rotation: lado * 1.5, autoAlpha: 0 }, { x: 0, rotation: 0, autoAlpha: 1, duration: QUIETO ? 0 : .4, ease: "power2.out" });
+}
+
+/* Dónde está la carta que asoma, en las medidas de la hoja (centrada en la pantalla). */
+function desdeLaCarta() {
+  const r = $("#doblada").getBoundingClientRect(), hoja = $("#hoja");
+  const escala = r.width / hoja.offsetWidth;
+  return { x: r.left + r.width / 2 - innerWidth / 2, y: r.top + (hoja.offsetHeight * escala) / 2 - innerHeight / 2, escala };
 }
 
 async function mostrarCarta() {
   if (document.body.dataset.stage !== "fotos") return;
+  if (regreso) { regreso.kill(); regreso = null; }
   devolver();
   setStage("carta");
   await document.fonts.ready;
   llenarHoja();
   const hoja = $("#hoja");
-  const { dy, alto } = dentroDelSobre();
+  const o = desdeLaCarta();
   const tl = gsap.timeline();
-  tl.to("#seguir", { autoAlpha: 0, duration: .3 });
   if (QUIETO) {
-    tl.set(hoja, { xPercent: -50, yPercent: -50, y: 0, scale: 1, rotation: 0, zIndex: 70, autoAlpha: 0 })
+    tl.set("#doblada", { autoAlpha: 0 })
+      .set(hoja, { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1, rotation: 0, zIndex: 70, autoAlpha: 0 })
       .to(["#velo", hoja], { autoAlpha: 1, duration: .3 });
   } else {
-    tl.set(hoja, { xPercent: -50, yPercent: -50, y: dy, scale: .42, rotation: -3, zIndex: 2, autoAlpha: 1 })
-      .to(hoja, { y: dy - alto * .75, duration: .9, ease: "power2.out" })             // asoma del sobre
+    tl.set(hoja, { xPercent: -50, yPercent: -50, x: o.x, y: o.y, scale: o.escala, rotation: 0, zIndex: 32, autoAlpha: 1 })
+      .set("#doblada", { autoAlpha: 0 })
+      .to(hoja, { y: o.y - altoSobre() * .55, rotation: -2, duration: .6, ease: "power2.out" })   // termina de salir del sobre
       .set(hoja, { zIndex: 70 })
-      .to("#velo", { autoAlpha: 1, duration: .8 }, "<")                                 // las fotos quedan atrás
-      .to(hoja, { y: 0, scale: 1, rotation: 0, duration: 1.1, ease: "power3.inOut" }, "<");
+      .to("#velo", { autoAlpha: 1, duration: .8 })                                                // las fotos quedan atrás
+      .to(hoja, { x: 0, y: 0, scale: 1, rotation: 0, duration: 1.1, ease: "power3.inOut" }, "<");
   }
   tl.to("#cerrar", { autoAlpha: 1, duration: .3 });
   await tl;
   setStage("carta-lista");
   hoja.focus({ preventScroll: true });
   if (params.get("cerrar")) cerrarCarta();
+  if (params.get("hoja")) pasarHoja(parseInt(params.get("hoja"), 10) - 1);
 }
 
-/* La carta vuelve a guardarse en el sobre y se regresa a las fotos. */
+/* La carta vuelve a guardarse en el sobre (queda asomada) y se regresa a las fotos. */
 async function cerrarCarta() {
   if (document.body.dataset.stage !== "carta-lista") return;
   setStage("cerrando-carta");
   const hoja = $("#hoja");
-  const { dy, alto } = dentroDelSobre();
+  const o = desdeLaCarta();
   const tl = gsap.timeline();
   tl.to("#cerrar", { autoAlpha: 0, duration: .2 });
   if (QUIETO) {
     tl.to(["#velo", hoja], { autoAlpha: 0, duration: .3 });
   } else {
-    tl.to(hoja, { y: dy - alto * .75, scale: .42, rotation: -3, duration: .9, ease: "power3.inOut" })
+    tl.to(hoja, { x: o.x, y: o.y - altoSobre() * .55, scale: o.escala, rotation: -2, duration: .9, ease: "power3.inOut" })
       .to("#velo", { autoAlpha: 0, duration: .7 }, "<")
-      .set(hoja, { zIndex: 2 })
-      .to(hoja, { y: dy, duration: .6, ease: "power2.in" })                              // se guarda en el sobre
+      .set(hoja, { zIndex: 32 })
+      .to(hoja, { y: o.y, rotation: 0, duration: .5, ease: "power2.in" })                          // se guarda en el sobre
       .set(hoja, { autoAlpha: 0 });
   }
-  tl.to("#seguir", { autoAlpha: 1, duration: .4 });
+  tl.set("#doblada", { autoAlpha: 1 });
   await tl;
   setStage("fotos");
-  $("#seguir").focus({ preventScroll: true });
+  $("#sobre").focus({ preventScroll: true });
+}
+
+/* ---------- Sonido de fondo ----------
+   Empieza con el primer toque (los navegadores no dejan sonar antes). Suena bajito,
+   entra y sale despacio, y al terminar vuelve a empezar. El botón de arriba lo apaga. */
+let musica = null, sonidoActivo = true, fijarVolumen, ganancia = null;
+function iniciarMusica() {
+  if (musica || params.get("auto") || !CARTA.sonido) return;
+  const { archivo, volumen, fundido } = CARTA.sonido;
+  musica = new Audio(encodeURI(archivo));
+  musica.preload = "auto";
+  if (location.protocol.startsWith("http")) {
+    // En la web el volumen pasa por Web Audio: así el iPhone también respeta el volumen bajito.
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const g = ganancia = ctx.createGain(); g.gain.value = 0;
+    ctx.createMediaElementSource(musica).connect(g).connect(ctx.destination);
+    fijarVolumen = (v, seg) => {
+      if (ctx.state !== "running") ctx.resume();
+      // Se congela el volumen donde va y se acerca suave al nuevo, sin leer el valor actual
+      // (leerlo a mitad de un cambio falla en algunos navegadores y podía dejarlo en silencio).
+      const t = ctx.currentTime;
+      if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(t); else g.gain.cancelScheduledValues(t);
+      g.gain.setTargetAtTime(v, t, Math.max(.05, seg / 4));
+    };
+  } else {
+    // Abierta con doble clic (sin servidor): se usa el volumen del reproductor.
+    musica.volume = 0;
+    let anim;
+    fijarVolumen = (v, seg) => {
+      cancelAnimationFrame(anim);
+      const desde = musica.volume, t0 = performance.now();
+      const paso = (t) => { const k = Math.min(1, (t - t0) / (seg * 1000)); musica.volume = desde + (v - desde) * k; if (k < 1) anim = requestAnimationFrame(paso); };
+      anim = requestAnimationFrame(paso);
+    };
+  }
+  const meta = () => (sonidoActivo ? volumen : 0);
+  let saliendo = false;
+  musica.addEventListener("timeupdate", () => {                 // se apaga despacio antes del final
+    const falta = musica.duration - musica.currentTime;
+    if (!saliendo && falta < fundido) { saliendo = true; fijarVolumen(0, Math.max(.2, falta)); }
+  });
+  musica.addEventListener("ended", () => {                      // y vuelve a entrar desde el principio
+    saliendo = false; musica.currentTime = 0;
+    if (sonidoActivo) musica.play().then(() => fijarVolumen(meta(), fundido)).catch(() => {});
+  });
+  musica.play().then(() => {
+    fijarVolumen(meta(), fundido);
+    gsap.to("#sonido", { autoAlpha: 1, duration: .6 });
+  }).catch(() => { musica = null; });                         // si no dejó sonar, lo intenta en el próximo toque
+}
+let esperaPausa;
+function alternarSonido() {
+  sonidoActivo = !sonidoActivo;
+  $("#sonido").setAttribute("aria-pressed", String(sonidoActivo));
+  if (!musica || !fijarVolumen) return;
+  clearTimeout(esperaPausa);
+  if (sonidoActivo) {
+    // Si el navegador o el sistema la pausaron por su cuenta, se vuelve a dar play.
+    if (musica.paused) musica.play().catch(() => {});
+    fijarVolumen(CARTA.sonido.volumen, .8);
+  } else {
+    fijarVolumen(0, .8);
+    esperaPausa = setTimeout(() => { if (!sonidoActivo) musica.pause(); }, 1000);   // apagada de verdad, no solo en silencio
+  }
 }
 
 function preparar() {
+  addEventListener("pointerdown", iniciarMusica);
+  addEventListener("keydown", iniciarMusica);
+  $("#sonido").addEventListener("click", (e) => { e.stopPropagation(); alternarSonido(); });
   $("#mesa").addEventListener("click", (e) => ampliar(e.target.closest(".polaroid")));
   $("#velo").addEventListener("click", () => (document.body.dataset.stage === "carta-lista" ? cerrarCarta() : devolver()));
   $("#cerrar").addEventListener("click", cerrarCarta);
+  $("#hoja").addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) pasarHoja(+b.dataset.ir); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrarCarta(); devolver(); } });
-  $("#seguir").addEventListener("click", () => { devolver(); if (typeof mostrarCarta === "function") mostrarCarta(); });
-  const abrir = () => abrirSobre();
+  const abrir = () => {
+    if (document.body.dataset.stage === "fotos") { devolver(); return mostrarCarta(); }
+    if (document.body.dataset.stage === "guardadas") return moverRegreso(0, true);
+    return abrirSobre();
+  };
+  const papel = $("#doblada .papel");
+  $("#sobre").addEventListener("pointermove", (e) => {           // el papel se inclina hacia donde va el puntero
+    if (QUIETO || e.pointerType !== "mouse" || document.body.dataset.stage !== "fotos") return;
+    const r = papel.getBoundingClientRect();
+    const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
+    papel.style.setProperty("--ry", (dx * 10).toFixed(2) + "deg");
+    papel.style.setProperty("--rx", (-dy * 6).toFixed(2) + "deg");
+  });
+  $("#sobre").addEventListener("pointerleave", () => { papel.style.removeProperty("--rx"); papel.style.removeProperty("--ry"); });
   $("#sobre").addEventListener("click", abrir);
   $("#sobre").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
   if (params.get("auto")) {

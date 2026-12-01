@@ -37,4 +37,11 @@ MARCO="luego=844x390&cuando=cerrado" ok 390 844 "" cerrado; info fuera=0
 MARCO="luego=844x390&cuando=fotos" ok 390 844 "auto=1&hasta=fotos" fotos; info fuera=0
 # Revisión final: sin acceso al CDN de la animación, la carta igual abre
 BLOQUEAR=cdnjs.cloudflare.com ok 390 844 "auto=1&hasta=fotos" fotos; info fuera=0
+# Ronda 4 (Lina): scroll hacia abajo devuelve las fotos al sobre; si es poquito, vuelven a la mesa
+for tam in "390 844" "1440 900"; do
+  ok $tam "auto=1&hasta=fotos&scroll=1" guardadas
+  ok $tam "auto=1&hasta=fotos&scroll=0.2" fotos; info fuera=0
+done
+# Ronda 5 (Lina): la carta va en dos hojas
+for tam in "390 844" "1440 900"; do ok $tam "auto=1&hoja=2" carta-lista; info hoja=dentro; done
 exit $F

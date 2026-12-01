@@ -1,3 +1,9 @@
 capturas/
 .superpowers/
 .DS_Store
+# fotos originales (pesadas y con datos de la cámara): la web usa las copias de fotos/web/
+fotos/*.jpg
+fotos/*.JPG
+fotos/*.jpeg
+fotos/*.heic
+.DS_Store
