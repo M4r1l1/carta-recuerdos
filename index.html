@@ -154,6 +154,7 @@
   .pasos li:nth-child(3) { text-align: right; }
   @media (max-height: 600px) { .cabeza h1, .pie { display: none; } }
   @media (max-width: 640px) { .pie .chico { margin-bottom: .9em; } }
+  @media (min-width: 641px) and (max-height: 860px) { .pie .chico { display: none; } }   /* en pantallas bajas no cabe junto a "toca el sello" */
 
   /* ---------- Mesa y polaroids ---------- */
   #mesa { position: absolute; inset: 0; pointer-events: none; }
@@ -867,6 +868,8 @@ function preparar() {
 
 montar();
 preparar();
+/* Cuando terminan de cargar fotos y letras, se vuelven a acomodar las fotos dentro del sobre. */
+addEventListener("load", () => { if (document.body.dataset.stage === "cerrado") guardarEnSobre(); });
 </script>
 </body>
 </html>
