@@ -358,7 +358,11 @@ function reacomodar() {
   if (ampliada) { const el = ampliada; ampliada = null; gsap.set(el, { x: el._casa.x, y: el._casa.y, rotation: el._casa.rot, scale: el._casa.escala }); delete document.body.dataset.zoom; gsap.set("#velo", { autoAlpha: 0 }); }
 }
 let esperaGiro;
-addEventListener("resize", () => { clearTimeout(esperaGiro); esperaGiro = setTimeout(reacomodar, 120); });
+addEventListener("resize", () => {
+  // Con el sobre cerrado se acomoda al instante (en el celular la barra de direcciones cambia el alto seguido).
+  if (document.body.dataset.stage === "cerrado") guardarEnSobre();
+  clearTimeout(esperaGiro); esperaGiro = setTimeout(reacomodar, 120);
+});
 /* Medidas del sobre y de la carta que asoma. */
 const altoSobre = () => $("#sobre").offsetWidth * .66;
 const asomaCarta = () => -altoSobre() * .37;            // la carta sube y deja ver su parte de arriba
